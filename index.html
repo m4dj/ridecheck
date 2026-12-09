@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1621">
+<meta name="author" content="Goran K.">
+<title>RideCheck – Moto Ture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{color-scheme:dark;--bg:#0d1520;--panel:#162230;--panel-2:#111b27;--muted:#9cb0c2;--line:#27394c;--accent:#f59e0b;--text:#eef4f8;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--rain:#38bdf8;--event:#c084fc;--f-sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--f-disp:'Outfit','Plus Jakarta Sans',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(900px 450px at 90% 0%,rgba(245,158,11,.10),transparent 55%),var(--bg);color:var(--text);font:14.5px/1.45 var(--f-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,.gauge-pct,.status-chip,.sun-dur,.sun-time,.temp-val,.eta,.dep-score{font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+header.hero{position:relative;display:flex;align-items:flex-end;min-height:190px;border-bottom:1px solid rgba(245,158,11,.28);background-color:#0f1824;background-image:linear-gradient(180deg,rgba(13,21,32,.08) 0%,rgba(13,21,32,.28) 45%,rgba(13,21,32,.78) 78%,rgba(13,21,32,.97) 100%),url('https://www.dolomiti.it/storage/editorials/articles/22927/conversions/passo_giau_panoramica_depositphotos-desktop.webp'),url('https://upload.wikimedia.org/wikipedia/commons/1/14/Passo_Giau%2C_Italy.jpg'),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 320'%3E%3Cpath d='M0 320 L0 210 L140 130 L270 190 L420 85 L590 175 L740 70 L910 165 L1060 105 L1200 185 L1200 320 Z' fill='%23182738'/%3E%3C/svg%3E");background-size:cover;background-position:center 18%}
+.hero-inner{width:100%;max-width:1140px;margin:0 auto;padding:86px 18px 10px}
+h1{font-size:clamp(27px,4.6vw,40px);font-weight:900;margin:0 0 4px;letter-spacing:-.025em;filter:drop-shadow(0 2px 12px rgba(0,0,0,.78))}
+.brand-shine{display:inline-block;background:linear-gradient(110deg,#dce8f2 0%,#dce8f2 38%,#ffffff 45%,#fef08a 49%,#f59e0b 52%,#fef08a 55%,#ffffff 59%,#dce8f2 66%,#dce8f2 100%);background-size:240% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:brandShine 3.2s ease-in-out infinite}
+@keyframes brandShine{0%,22%{background-position:100% 0}78%,100%{background-position:0% 0}}
+header.hero p{margin:0;color:#d2e0ec;text-shadow:0 1px 8px rgba(0,0,0,.8);font-weight:500}
+main{max-width:1140px;margin:auto;padding:4px 14px 32px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.panel.collapsed .panel-head{margin-bottom:0}.panel.collapsed .panel-body{display:none}
+#road-panel .panel-head,#road-panel.collapsed .panel-head{margin-bottom:8px}
+.panel-title-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.panel-head h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub-hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+.panel-actions{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.collapse-btn{position:relative;width:30px;height:30px;min-width:30px;padding:0;margin:0;border-radius:8px;border:1px solid #354b60;background:#101a25;color:#dce7ee;font-size:18px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:border-color .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.collapse-btn:hover{border-color:#fbbf24;color:#fbbf24;background:#152333}
+.collapse-btn .cb-warn{display:none}
+@keyframes plusPulseBlue{
+  0%,100%{border-color:rgba(56,189,248,.42);color:#bae6fd;background:rgba(56,189,248,.08);box-shadow:0 0 0 0 rgba(56,189,248,.42)}
+  50%{border-color:rgba(56,189,248,.95);color:#e0f2fe;background:rgba(56,189,248,.22);box-shadow:0 0 0 6px rgba(56,189,248,0)}
+}
+@keyframes multiWarnBorder{
+  0%,44%{border-color:rgba(56,189,248,.78);background:rgba(56,189,248,.13);box-shadow:0 0 0 0 rgba(56,189,248,.38)}
+  22%{box-shadow:0 0 0 5px rgba(56,189,248,0)}
+  50%,94%{border-color:rgba(245,158,11,.94);background:rgba(245,158,11,.18);box-shadow:0 0 0 0 rgba(245,158,11,.42)}
+  72%{box-shadow:0 0 0 5px rgba(245,158,11,0)}
+}
+@keyframes multiWarnPlus{0%,42%{opacity:1;transform:scale(1)}48%,94%{opacity:0;transform:scale(.75)}100%{opacity:1;transform:scale(1)}}
+@keyframes multiWarnBang{0%,44%{opacity:0;transform:scale(.75)}50%,92%{opacity:1;transform:scale(1.06)}98%,100%{opacity:0;transform:scale(.75)}}
+.panel.collapsed .collapse-btn{border-color:rgba(56,189,248,.55);color:#bae6fd;background:rgba(56,189,248,.10);animation:plusPulseBlue 1.5s ease-in-out infinite}
+.panel.collapsed .collapse-btn:hover{animation:none;border-color:#38bdf8;color:#f0f9ff;background:rgba(56,189,248,.26);box-shadow:0 0 10px rgba(56,189,248,.35)}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn{animation:multiWarnBorder 2.4s ease-in-out infinite}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn .cb-main{color:#bae6fd;animation:multiWarnPlus 2.4s ease-in-out infinite}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn .cb-warn{display:grid;place-items:center;position:absolute;inset:0;color:#fbbf24;font-weight:900;animation:multiWarnBang 2.4s ease-in-out infinite}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn:hover{animation:none;border-color:#fbbf24;background:rgba(245,158,11,.24);box-shadow:0 0 10px rgba(245,158,11,.35)}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn:hover .cb-main{animation:none;opacity:0}
+#panel-waypoints.collapsed.has-multi-alerts .collapse-btn:hover .cb-warn{animation:none;opacity:1}
+.export-split{position:relative;display:inline-flex;align-items:center;z-index:20}
+.head-export-btn{width:auto;height:30px;padding:0 9px;margin:0;border-radius:8px 0 0 8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11.5px;font-weight:800;letter-spacing:.02em;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.head-export-btn:hover{border-color:#7dd3fc;background:rgba(56,189,248,.22);color:#bae6fd}
+.head-export-btn.copied{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.20);color:#86efac}
+.head-export-caret{width:23px;height:30px;padding:0;margin:0;border-radius:0 8px 8px 0;border:1px solid rgba(56,189,248,.45);border-left:0;background:rgba(56,189,248,.08);color:#7dd3fc;font-size:11px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+.head-export-caret:hover{background:rgba(56,189,248,.22);color:#bae6fd}
+.export-menu{position:absolute;top:calc(100% + 5px);right:0;min-width:215px;background:#101a25;border:1px solid #3d5670;border-radius:11px;padding:5px;box-shadow:0 12px 28px rgba(0,0,0,.62);display:none;flex-direction:column;gap:3px;z-index:40}
+.export-menu.open{display:flex}
+.export-menu-item{width:100%;margin:0;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:#e2edf7;font-size:12px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer;display:flex;align-items:center;gap:7px}
+.export-menu-item:hover{background:#1a2b3d;color:#7dd3fc}
+.export-menu-item.muted-item{color:#9cb0c2;font-weight:600;border-top:1px solid var(--line);margin-top:2px;padding-top:8px;border-radius:0 0 7px 7px}
+.mini-summary{display:none;font-size:12px;color:#dce7ee;font-weight:600;flex-wrap:wrap}.panel.collapsed .mini-summary{display:inline-flex;align-items:center;gap:6px}
+.wp-mini-warn{color:#fbbf24;font-weight:800}
+.route-bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-bottom:4px}
+input,select,textarea,button{width:100%;background:#0f1924;color:var(--text);border:1px solid #354b60;border-radius:10px;padding:9px 10px;font:inherit}
+.date-wrap{position:relative}
+.date-display{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#0f1924;color:var(--text);border:1px solid #354b60;border-radius:10px;padding:9px 10px;font:inherit;pointer-events:none}
+.date-wrap input[type="date"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:2}
+.date-wrap input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.date-wrap:focus-within .date-display{outline:2px solid var(--accent);outline-offset:-1px}
+button.primary{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#151c24;border:0;font-family:var(--f-disp);font-weight:800;letter-spacing:.01em;cursor:pointer;margin-top:12px}
+button.secondary{width:auto;background:#1b2a3a;border:1px solid #3d5670;color:#e2edf7;font-weight:700;cursor:pointer;padding:9px 12px;white-space:nowrap}
+button.danger-btn{width:auto;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fecaca;cursor:pointer;padding:9px 11px;font-weight:700}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.6;cursor:wait}.status{color:#fbbf24;font-size:13px;min-height:19px;margin-top:8px;font-weight:500}
+.drawer{display:none;margin-top:12px;padding:14px;border-radius:12px;background:#0f1823;border:1px dashed #47637f}.drawer.open{display:block}.drawer h3{margin:0 0 8px;font-size:15px}
+.drawer-sub{margin-top:11px;padding-top:10px;border-top:1px dashed #354b60}
+.drawer-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.drawer-actions button{width:auto;margin:0}
+.hint-box{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.wp-alerts-strip{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:11.5px;color:#fecaca}
+.wp-alerts-strip.open{display:flex}
+#panel-waypoints.collapsed .wp-alerts-strip.only-expanded{display:none}
+#panel-waypoints:not(.collapsed) .wp-alerts-strip.open{margin-bottom:9px}
+.wp-alert-chip{width:auto;margin:0;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.16);color:#fecaca;transition:background .15s ease,transform .12s ease}
+.wp-alert-chip:hover{background:rgba(239,68,68,.28);transform:translateY(-1px)}
+.wp-alert-chip.is-warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.15);color:#fde68a}
+.wp-alert-chip.is-warn:hover{background:rgba(245,158,11,.26)}
+.wp-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.wp-controls select{flex:1;min-width:220px}
+.wp-here-banner{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.48);font-size:12.5px;color:#e0f2fe;line-height:1.45}
+.wp-here-banner.open{display:flex}
+.wp-here-reset{width:auto;margin:0;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(15,25,36,.88);border:1px solid #3d5670;color:#cbd5e1;cursor:pointer;white-space:nowrap}
+.wp-here-reset:hover{border-color:#fbbf24;color:#fde68a}
+.wp-flow{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto;padding-right:4px}
+.wp-step{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;background:#101a25;border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:500;transition:border-color .15s ease,background-color .15s ease,opacity .2s ease}
+.wp-step:hover{border-color:#6482a0;background:#162433}
+.wp-step.is-passed{opacity:.52}
+.wp-step.is-here{border-color:#f59e0b;background:linear-gradient(90deg,rgba(245,158,11,.18),rgba(16,26,37,.96) 75%);box-shadow:0 0 0 1px rgba(245,158,11,.35)}
+.wp-step.is-here .wp-num{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#141b24}
+.wp-step.is-closed{border-color:rgba(239,68,68,.50)}
+.wp-left{display:flex;align-items:center;gap:9px;min-width:0}
+.wp-main{display:flex;flex-direction:column;min-width:0}
+.wp-wx{font-size:11.5px;color:#bae6fd;margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-weight:600}
+.wp-wx.is-rain{color:#7dd3fc}.wp-wx.is-cold{color:#a5f3fc}.wp-wx.is-storm{color:#e9d5ff}.wp-wx.is-closed{color:#fca5a5}.wp-wx.is-warn{color:#fde68a}
+.wp-right{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.wp-here-btn{width:auto;margin:0;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#162433;border:1px solid #354b60;color:#cbd5e1;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.wp-here-btn:hover{border-color:#38bdf8;color:#bae6fd;background:rgba(56,189,248,.16)}
+.wp-here-btn.active{background:rgba(245,158,11,.24);border-color:#fbbf24;color:#fde68a}
+.wp-num{width:22px;height:22px;border-radius:50%;background:#33485d;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;font-family:var(--f-disp)}.wp-dist{font-size:11.5px;color:#9cb0c2;white-space:nowrap}
+.verdict-panel{position:relative;overflow:hidden;background-size:cover;background-position:center;transition:border-color .35s ease,box-shadow .35s ease}
+.verdict-panel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;transition:background .35s ease}
+.verdict-panel > .panel-head,.verdict-panel > .panel-body{position:relative;z-index:1}
+.verdict-panel .panel-head h2,.verdict-panel .dep-compare,.verdict-panel .model-compare{text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.verdict-panel.is-good{border-color:rgba(34,197,94,.62);box-shadow:0 8px 26px rgba(0,0,0,.28),inset 0 0 32px rgba(34,197,94,.12)}
+.verdict-panel.is-good::after{background:radial-gradient(620px 280px at 16% 50%,rgba(34,197,94,.22),transparent 72%)}
+.verdict-panel.is-warn{border-color:rgba(245,158,11,.62);box-shadow:0 8px 26px rgba(0,0,0,.28),inset 0 0 32px rgba(245,158,11,.12)}
+.verdict-panel.is-warn::after{background:radial-gradient(620px 280px at 16% 50%,rgba(245,158,11,.24),transparent 72%)}
+.verdict-panel.is-bad{border-color:rgba(239,68,68,.65);box-shadow:0 8px 26px rgba(0,0,0,.28),inset 0 0 32px rgba(239,68,68,.14)}
+.verdict-panel.is-bad::after{background:radial-gradient(620px 280px at 16% 50%,rgba(239,68,68,.26),transparent 72%)}
+.verdict-panel.bg-sun{background-image:linear-gradient(135deg,rgba(13,22,33,.54) 0%,rgba(13,22,33,.70) 55%,rgba(13,22,33,.80) 100%),url('https://upload.wikimedia.org/wikipedia/commons/d/df/Passo_Pordoi-bops_01.jpg')}
+.verdict-panel.bg-cloud{background-image:linear-gradient(135deg,rgba(16,26,38,.58) 0%,rgba(15,24,36,.74) 55%,rgba(15,24,36,.83) 100%),url('https://upload.wikimedia.org/wikipedia/commons/c/c1/Stratocumulusfromabove.jpg')}
+.verdict-panel.bg-rain{background-image:linear-gradient(135deg,rgba(14,22,34,.56) 0%,rgba(18,24,38,.73) 55%,rgba(20,24,38,.83) 100%),url('https://upload.wikimedia.org/wikipedia/commons/0/0e/Krma_valley_in_the_Julian_Alps.jpg')}
+.verdict-grid{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.gauges-row{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;justify-content:center}
+.gauge-wrap{position:relative;width:108px;height:108px;display:grid;place-items:center;flex-shrink:0;cursor:pointer}.gauge-svg{width:108px;height:108px;transform:rotate(-90deg)}
+.gauge-bg{fill:none;stroke:#243547;stroke-width:11}.gauge-fill{fill:none;stroke:var(--accent);stroke-width:11;stroke-linecap:round;stroke-dasharray:314.2;stroke-dashoffset:314.2;transition:stroke-dashoffset .65s cubic-bezier(.22,1,.36,1),stroke .35s ease}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 12px}
+.gauge-pct{font-size:20px;font-weight:900;line-height:1;letter-spacing:-.02em}.gauge-sub{font-size:8.5px;color:#fdba74;margin-top:3px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.sun-arc-box,.temp-arc-box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:128px;padding:2px 0;flex-shrink:0;user-select:none}
+.sun-arc-svg,.temp-arc-svg{width:122px;height:58px;display:block;overflow:visible}.sun-dur{font-size:16px;font-weight:800;fill:#f8fafc;letter-spacing:.01em}
+.sun-foot,.temp-foot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:2px;margin-top:1px;padding:0 2px}
+.sun-time{font-size:13px;font-weight:700;color:#e2edf7}.sun-time.dark-warn{color:#fb923c}.sun-icon-svg{width:24px;height:16px;display:block;flex-shrink:0}
+.sun-note,.temp-note{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;min-height:16px;color:#fdba74;font-family:var(--f-sans);font-size:10.5px;font-weight:700;letter-spacing:.01em;line-height:1.15;text-align:center;white-space:nowrap}
+.note-ico{font-size:13.5px;line-height:1;display:inline-block;flex-shrink:0}
+.note-txt{font-family:var(--f-sans);font-size:inherit;font-weight:700;color:#fdba74;line-height:1.15}
+.temp-val{font-size:13.5px;font-weight:800;letter-spacing:-.01em}.temp-min{color:#7dd3fc}.temp-max{color:#fbbf24}.temp-sep{font-size:11px;color:var(--muted);font-weight:600}
+.verdict-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.status-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 15px;border-radius:999px;font-size:13.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);background:#101a25}
+.status-chip.good{background:rgba(34,197,94,.20);border-color:rgba(34,197,94,.55);color:#86efac}.status-chip.warn{background:rgba(245,158,11,.20);border-color:rgba(245,158,11,.55);color:#fde68a}.status-chip.bad{background:rgba(239,68,68,.20);border-color:rgba(239,68,68,.55);color:#fca5a5}
+.model-badge{font-size:11.5px;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);padding:3px 9px;border-radius:999px;cursor:pointer;font-weight:700}
+.gear-banner{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:700;margin:0 0 10px;border:1px solid transparent}
+.gear-rain{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd}.gear-cold{background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.42);color:#e0f2fe}.gear-bad{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fecaca}.gear-good{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.42);color:#bbf7d0}.gear-warn{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.45);color:#fde68a}
+.verdict-pills{display:flex;flex-wrap:wrap;gap:6px}
+.vpill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:rgba(16,26,37,.88);color:#eef4f8;text-decoration:none}
+.vpill-rain{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.48);color:#bae6fd}.vpill-rain.dry{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.40);color:#bbf7d0}
+.vpill-wind{background:rgba(45,212,191,.15);border-color:rgba(45,212,191,.40);color:#99f6e4}.vpill-cloud{background:rgba(129,140,248,.16);border-color:rgba(129,140,248,.42);color:#c7d2fe}
+.vpill-toll{background:rgba(250,204,21,.15);border-color:rgba(250,204,21,.48);color:#fef08a;cursor:pointer}.vpill-toll.free{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.40);color:#bbf7d0}
+.vpill-cam{background:rgba(192,132,252,.17);border-color:rgba(192,132,252,.48);color:#e9d5ff;cursor:pointer}.vpill-spd{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.52);color:#bae6fd;cursor:pointer}
+.vpill-road{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.55);color:#fde68a;cursor:pointer}.vpill-road.has-danger{background:rgba(239,68,68,.20);border-color:rgba(239,68,68,.55);color:#fecaca}.vpill-road.clear{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.42);color:#bbf7d0}
+.dep-compare,.model-compare{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+.dep-btn,.mod-btn{width:auto;margin:0;padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:700;background:#101a25;border:1px solid var(--line);color:#dce7ee;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.dep-btn.active,.mod-btn.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:#fde68a}.dep-btn.best{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.48);color:#bbf7d0}.dep-btn.poor{border-color:rgba(239,68,68,.35)}.dep-score{font-weight:900}
+#map{height:470px;width:100%;min-height:330px;background:#dce5e9;border-radius:12px;overflow:hidden;border:1px solid #2c4157;transition:background .25s ease}
+#map.map-dark{background:#111824}#map.map-dark .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(96%) saturate(85%)}#map.map-radar-dim:not(.map-dark) .leaflet-tile-pane{filter:brightness(.76) contrast(1.08) saturate(.88)}
+.map-reset-btn{width:auto;margin:0;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:800;font-family:var(--f-disp);background:rgba(15,25,36,.92);color:#eef4f8;border:1px solid rgba(245,158,11,.65);box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(4px)}.map-reset-btn:hover{background:#18283a;border-color:#fbbf24}
+.map-layers-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+.layer-toggle{width:auto;margin:0;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:#101a25;border:1px solid #385068;color:#dce7ee}
+.layer-toggle.active-radar{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#e0f2fe}.layer-toggle.active-fuel{background:rgba(34,197,94,.20);border-color:#22c55e;color:#bbf7d0}.layer-toggle.active-dark{background:rgba(129,140,248,.22);border-color:#818cf8;color:#e0e7ff}
+.radar-bar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 11px;border-radius:11px;background:#0f1924;border:1px solid rgba(56,189,248,.4);font-size:12px;color:#e0f2fe}.radar-bar.open{display:flex}
+.radar-play-btn{width:auto;margin:0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;background:#0284c7;border:0;color:#fff;cursor:pointer}
+.radar-slider{flex:1;min-width:120px;accent-color:#38bdf8;padding:0;background:transparent;border:0}.radar-time{font-weight:800;color:#7dd3fc;white-space:nowrap}
+.radar-legend{display:inline-flex;gap:8px;font-size:11px;color:#cbd5e1;align-items:center}.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
+.map-legend{display:flex;flex-direction:column;gap:6px;margin-top:8px}.legend-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.legend-btn{width:auto;margin:0;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:#101a25;border:1px solid var(--line);color:#dce7ee;transition:transform .12s ease,border-color .15s ease}.legend-btn:hover{transform:translateY(-1px);border-color:#6482a0;background:#162433}.legend-btn.empty{opacity:.55;cursor:default}.legend-btn.empty:hover{transform:none;border-color:var(--line)}
+.legend-dot{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff}
+@keyframes pulseRing{0%{transform:scale(.75);opacity:.95}70%{transform:scale(1.65);opacity:0}100%{transform:scale(1.65);opacity:0}}
+.pulse-marker{position:relative;width:44px;height:44px;pointer-events:none}.pulse-marker::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fbbf24;background:rgba(251,191,36,.22);animation:pulseRing 1.5s ease-out infinite}.pulse-marker::after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 10px #fbbf24}
+.elev-wrap{width:100%;overflow:hidden}.elev-svg{width:100%;height:auto;display:block}.elev-stats{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#dce7ee;margin-bottom:8px}.elev-chip{background:#101a25;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+.trip-summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;padding:8px 10px;background:#101a25;border:1px solid var(--line);border-radius:10px;font-size:12.5px;color:#dce7ee}
+.break-presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+.preset-btn{width:auto;margin:0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.45);color:#bae6fd;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.preset-btn:hover{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#e0f2fe}.preset-clear{background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.35);color:#cbd5e1}.preset-clear:hover{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fecaca}
+.toll-breakdown{margin-bottom:10px;padding:8px 10px;border-radius:10px;font-size:12px;color:#fef3c7;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.30);line-height:1.5}
+.stops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 18px}
+.stops-compact{display:flex;flex-direction:column;gap:2px}
+@keyframes stopsBtnPulse{
+  0%,100%{background:rgba(56,189,248,.10);border-color:rgba(56,189,248,.48);box-shadow:0 0 0 0 rgba(56,189,248,.32)}
+  50%{background:rgba(56,189,248,.19);border-color:rgba(56,189,248,.92);box-shadow:0 0 0 5px rgba(56,189,248,0)}
+}
+.stops-mid-btn{width:100%;margin:5px 0;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;background:rgba(56,189,248,.10);border:1px dashed rgba(56,189,248,.52);color:#bae6fd;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;animation:stopsBtnPulse 2.1s ease-in-out infinite;transition:background .18s ease,border-color .18s ease,transform .12s ease,box-shadow .18s ease}
+.stops-mid-btn:hover{animation:none;background:rgba(56,189,248,.24);border-color:#38bdf8;color:#e0f2fe;transform:translateY(-1px);box-shadow:0 0 12px rgba(56,189,248,.22)}
+.mid-badge{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.45);color:#fde68a}
+.stops-bottom-bar{display:none;justify-content:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.stop{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;padding:7px 6px;border-bottom:1px solid var(--line);align-items:center;border-radius:8px;cursor:pointer}.stop:hover{background:rgba(255,255,255,.03)}
+.stops-compact .stop:last-child{border-bottom:0}
+.num{background:linear-gradient(135deg,#3b5268,#283949);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:11.5px;font-weight:800;font-family:var(--f-disp);color:#fff}.stop small{display:block;color:var(--muted);font-size:11.5px}
+.break-sel{width:auto;padding:3px 6px;font-size:11.5px;border-radius:8px;background:#101a25;border:1px solid #364d64;color:#cbd5e1;cursor:pointer}.break-sel.has-break{border-color:#f59e0b;color:#fde68a;background:rgba(245,158,11,.13);font-weight:700}
+.eta{font-size:13.5px;font-weight:700;color:#fde68a;text-align:right;white-space:nowrap}.eta small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.weather-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:7px}
+.w-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);align-items:center;cursor:pointer;transition:transform .12s ease,border-color .15s ease}.w-row:hover{transform:translateY(-1px);border-color:#537391}
+.w-row.is-rain{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(17,27,39,.95) 70%);border-color:rgba(56,189,248,.5);border-left:3px solid #38bdf8}.w-row.is-storm{background:linear-gradient(90deg,rgba(192,132,252,.20),rgba(17,27,39,.95) 70%);border-color:rgba(192,132,252,.52);border-left:3px solid #c084fc}.w-row.is-snow{background:linear-gradient(90deg,rgba(165,243,252,.18),rgba(17,27,39,.95) 70%);border-color:rgba(165,243,252,.52);border-left:3px solid #a5f3fc}.w-row.is-sun{background:linear-gradient(90deg,rgba(251,191,36,.07),rgba(17,27,39,.96) 55%);border-color:rgba(251,191,36,.22)}
+.w-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.wi-sun{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a1400}.wi-part{background:linear-gradient(135deg,#38bdf8,#fbbf24);color:#0f172a}.wi-cloud{background:linear-gradient(135deg,#64748b,#475569)}.wi-fog{background:linear-gradient(135deg,#94a3b8,#64748b)}.wi-rain{background:linear-gradient(135deg,#0284c7,#38bdf8)}.wi-snow{background:linear-gradient(135deg,#06b6d4,#a5f3fc);color:#082f49}.wi-storm{background:linear-gradient(135deg,#7c3aed,#c084fc)}
+.w-title{font-weight:700;font-size:13px;line-height:1.25}.w-meta{font-size:11.5px;color:#b8c8d6;margin-top:1px}.w-right{text-align:right;font-size:12px;line-height:1.25}.rain-badge{display:inline-block;padding:1px 7px;border-radius:999px;font-weight:700;font-size:11px;background:rgba(148,163,184,.15);color:#dce7ee}.w-row.is-rain .rain-badge{background:rgba(56,189,248,.24);color:#e0f2fe}.w-row.is-storm .rain-badge{background:rgba(192,132,252,.25);color:#f3e8ff}.w-row.is-snow .rain-badge{background:rgba(165,243,252,.24);color:#cffafe}.w-subright{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.filter-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}#road-panel:not(.collapsed) .filter-tabs{margin-bottom:10px}
+.tab-btn{width:auto;margin:0;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#101a25;color:#cbd5e1;border:1px solid var(--line);cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}.tab-btn.active{background:var(--accent);color:#141b24;border-color:var(--accent)}
+.road-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:9px}
+.road-item{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:11px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;transition:transform .13s ease,border-color .16s ease}.road-item:hover{transform:translateY(-2px)}
+.road-item.cat-work{border-left:4px solid #f59e0b}.road-item.cat-closure{border-left:4px solid #ef4444;background:linear-gradient(90deg,rgba(239,68,68,.10),var(--panel-2) 65%)}.road-item.cat-event{border-left:4px solid #c084fc;background:linear-gradient(90deg,rgba(192,132,252,.10),var(--panel-2) 65%)}.road-item.cat-police{border-left:4px solid #38bdf8;background:linear-gradient(90deg,rgba(56,189,248,.11),var(--panel-2) 65%)}
+.road-badge{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px}.rb-work{background:rgba(245,158,11,.20);border:1px solid rgba(245,158,11,.5)}.rb-closure{background:rgba(239,68,68,.20);border:1px solid rgba(239,68,68,.5)}.rb-event{background:rgba(192,132,252,.20);border:1px solid rgba(192,132,252,.5)}.rb-police{background:rgba(56,189,248,.20);border:1px solid rgba(56,189,248,.5)}
+.road-title{font-weight:700;font-size:13.5px;margin-bottom:2px;display:flex;justify-content:space-between;gap:6px;align-items:center}.road-eta{font-size:11.5px;color:#fde68a;background:rgba(245,158,11,.15);padding:1px 7px;border-radius:999px;white-space:nowrap;font-family:var(--f-disp)}.road-desc{font-size:12px;color:#c3d2df;margin-bottom:5px}.road-foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted)}.src-tag{padding:1px 6px;border-radius:5px;background:#1c2b3b;color:#dce7ee;font-weight:600}
+.road-links{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ext-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:#101a25;border:1px solid var(--line);color:#7dd3fc;text-decoration:none;font-weight:700}.ext-btn:hover{border-color:#7dd3fc;background:#162433}
+.cam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:11px}
+.cam-card{display:flex;flex-direction:column;justify-content:space-between;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);overflow:hidden}
+.cam-thumb{width:100%;height:145px;object-fit:cover;background:#0a111a;display:block;border-bottom:1px solid var(--line)}
+.cam-placeholder{height:92px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,rgba(192,132,252,.12),rgba(17,27,39,.96));border-bottom:1px solid var(--line);color:#e9d5ff;font-weight:700;font-size:13px}
+.cam-body{padding:10px 11px}.cam-title{font-weight:700;font-size:13.5px;margin-bottom:3px;display:flex;justify-content:space-between;gap:6px;align-items:center}.cam-meta{font-size:11.5px;color:var(--muted);margin-bottom:8px}.cam-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cam-btn{width:auto;margin:0;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;background:#182636;border:1px solid #354b60;color:#dce7ee;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.cam-btn:hover{border-color:#7dd3fc;color:#bae6fd}.cam-btn.primary-cam{background:rgba(192,132,252,.18);border-color:rgba(192,132,252,.5);color:#f3e8ff}
+.muted{color:var(--muted);font-size:13px}footer{color:var(--muted);font-size:12px;padding:8px 2px;line-height:1.55}
+.author-sign{margin-top:12px;padding-top:10px;border-top:1px solid rgba(39,57,76,.75);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#9cb0c2}
+.author-name{color:#eef4f8;font-family:var(--f-disp);font-weight:700;letter-spacing:.01em}
+.author-name b{color:#fbbf24}
+.author-mail{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#101a25;border:1px solid var(--line);color:#7dd3fc;text-decoration:none;font-weight:600;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.author-mail:hover{border-color:#7dd3fc;background:#162433;color:#bae6fd}
+@media(max-width:780px){header.hero{min-height:162px;background-position:center 14%}.hero-inner{padding:72px 16px 9px}.panel-head h2{font-size:16.5px}.head-export-btn{padding:0 7px;font-size:11px}.route-bar{grid-template-columns:1fr}.verdict-grid,.stops-grid,.weather-grid{grid-template-columns:1fr}.verdict-grid{text-align:center;justify-items:center}.verdict-top,.verdict-pills,.dep-compare,.model-compare,.author-sign{justify-content:center;text-align:center}.gauges-row{gap:5px}.gauge-wrap{width:88px;height:88px}.gauge-svg{width:88px;height:88px}.gauge-pct{font-size:18px}.gauge-sub{font-size:7.5px}.sun-arc-box{width:104px}.sun-arc-svg{width:100px;height:50px}.sun-time{font-size:12px}.sun-dur{font-size:14.5px}.temp-arc-box{width:100px}.temp-arc-svg{width:96px;height:50px}.temp-val{font-size:12.5px}.sun-note,.temp-note{font-size:9.5px;gap:3px}.note-ico{font-size:12.5px}#map{height:365px}.stop{grid-template-columns:26px 1fr auto}.break-sel{grid-column:2/3;justify-self:start;margin-top:2px}}
+.leaflet-container{height:100%;width:100%;background:#dce5e9!important;font:inherit}.leaflet-tile{max-width:none!important}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner"><h1>⚡ <span class="brand-shine">RideCheck</span></h1><p id="route-subtitle">Trasa 01 · Dolomiti Classic · različica 3.2.2</p></div></header>
+<main>
+  <section id="panel-controls" class="panel">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>⚙️ Načrtovanje poti</h2><span id="controls-mini" class="mini-summary"></span></div>
+      <div class="panel-actions">
+        <div id="export-split" class="export-split">
+          <button id="copy-maps-link-btn" class="head-export-btn" type="button" title="Kopiraj polni Google Maps link izbrane trase" aria-label="Kopiraj Google Maps link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span id="copy-link-lbl">Link</span></button>
+          <button id="export-caret-btn" class="head-export-caret" type="button" title="Dodatne možnosti izvoza (odpri, deli, GPX)" aria-haspopup="true" aria-expanded="false">▾</button>
+          <div id="export-menu" class="export-menu" role="menu">
+            <button id="menu-copy-link-btn" class="export-menu-item" type="button" role="menuitem">📋 Kopiraj Google Maps link</button>
+            <a id="menu-open-gmaps-link" class="export-menu-item" href="https://www.google.com/maps" target="_blank" rel="noopener" role="menuitem">🗺️ Odpri v Google Maps ↗</a>
+            <button id="menu-share-link-btn" class="export-menu-item" type="button" role="menuitem">📤 Deli link trase</button>
+            <button id="export-gpx-btn" class="export-menu-item muted-item" type="button" role="menuitem">⬇️ Izvozi kot GPX (.gpx)</button>
+          </div>
+        </div>
+        <button type="button" class="collapse-btn" onclick="togglePanel('panel-controls')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="route-bar">
+        <div><label for="route-select">Izberi traso</label><select id="route-select"></select></div>
+        <button id="toggle-add-route" class="secondary" type="button">+ Dodaj traso</button>
+        <button id="delete-route-btn" class="danger-btn" type="button" style="display:none" title="Izbriši izbrano shranjeno traso">🗑️</button>
+      </div>
+      <div id="add-route-drawer" class="drawer">
+        <h3>➕ Dodaj novo traso v spustni meni</h3>
+        <div><label for="new-route-name">Ime trase</label><input id="new-route-name" type="text" placeholder="npr. Trasa 02 · Dolomiti &amp; Passo Giau"></div>
+        <div style="margin-top:9px">
+          <label for="new-route-input">1. Prilepi poln Google Maps link (<code>google.com/maps/dir/...</code>) ALI vpiši imena krajev / prelazov po vrsticah</label>
+          <textarea id="new-route-input" rows="4" placeholder="Vrtojba&#10;Tolmezzo&#10;Forni di Sopra&#10;Passo Mauria&#10;Cortina d'Ampezzo&#10;Passo Giau&#10;Vrtojba"></textarea>
+        </div>
+        <div class="hint-box">💡 <b>Namig:</b> vsak kraj ali prelaz vpiši v <b>svojo vrstico</b> po vrstnem redu (po želji z državo, npr. <code>Bled, Slovenija</code>), ali prilepi poln Google Maps naslov iz brskalnika (<code>google.com/maps/dir/...</code>), ali koordinate (<code>Ime, lat, lon</code>).</div>
+        <div style="margin-top:9px">
+          <button id="open-checkshort-btn" class="secondary" type="button" title="Odpre CheckShortURL.com za pretvorbo kratkega linka (maps.app.goo.gl) v polni Google Maps naslov">🔎 Razširi kratek link na CheckShortURL ↗</button>
+          <div id="short-url-msg" class="hint-box" style="margin-top:5px">Imaš skrajšan link iz telefona (<code>maps.app.goo.gl</code>)? Odpri <b>CheckShortURL</b>, tam prilepi kratek link in dobljeni dolgi naslov (<code>google.com/maps/dir/...</code>) prilepi v <b>polje 1</b> zgoraj.</div>
+        </div>
+        <div class="drawer-actions"><button id="save-new-route" class="primary" style="margin:0;width:auto;padding:9px 16px" type="button">Shrani in naloži traso</button><button id="cancel-new-route" class="secondary" type="button">Prekliči</button></div>
+        <div id="new-route-msg" class="status" style="margin-top:6px"></div>
+
+        <div class="drawer-sub">
+          <label for="new-route-gpx">2. Ali uvozi GPX datoteko (.gpx)</label>
+          <input id="new-route-gpx" type="file" accept=".gpx">
+        </div>
+      </div>
+      <div class="controls">
+        <div>
+          <label for="date">Datum vožnje</label>
+          <div class="date-wrap">
+            <div class="date-display"><span id="date-display-txt">—</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.78;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <input id="date" type="date">
+          </div>
+        </div>
+        <div><label for="departure">Odhod</label><input id="departure" type="time" value="06:30"></div>
+        <div><label for="speed">Ostale ceste / prelazi</label><select id="speed"><option value="42">42 km/h (gneča)</option><option value="48">48 km/h</option><option value="55" selected>55 km/h</option><option value="62">62 km/h</option><option value="70">70 km/h</option></select></div>
+        <div><label for="ac-speed">Avtocesta (AC)</label><select id="ac-speed"><option value="100">100 km/h</option><option value="110">110 km/h</option><option value="120" selected>120 km/h</option><option value="130">130 km/h</option></select></div>
+      </div>
+      <button id="refresh" class="primary">Osveži traso, vreme in cestne informacije</button>
+      <div id="status" class="status">Pripravljam zemljevid …</div>
+    </div>
+  </section>
+
+  <section id="panel-waypoints" class="panel collapsed">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>📍 Točke na poti</h2><span id="wp-mini" class="mini-summary"></span></div>
+      <button id="wp-collapse-btn" type="button" class="collapse-btn" onclick="togglePanel('panel-waypoints')" title="Razširi ali strni točke na poti" aria-expanded="false"><span class="cb-main">+</span><span class="cb-warn" aria-hidden="true">!</span></button>
+    </div>
+    <div id="wp-alerts-strip" class="wp-alerts-strip"></div>
+    <div class="panel-body">
+      <div class="wp-controls"><select id="wp-select" onchange="if(this.value!=='')focusStop(Number(this.value))" aria-label="Hitri skok na točko poti"></select></div>
+      <div id="wp-here-banner" class="wp-here-banner"></div>
+      <div id="wp-flow" class="wp-flow"></div>
+    </div>
+  </section>
+
+  <section id="verdict-panel" class="panel verdict-panel bg-sun" aria-live="polite">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>📊 Status &amp; Moto score</h2><span id="verdict-mini" class="mini-summary"></span></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('verdict-panel')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+    </div>
+    <div class="panel-body">
+      <div class="verdict-grid">
+        <div class="gauges-row">
+          <div id="gauge-wrap" class="gauge-wrap" onclick="resetToDefaultModel()" title="Klikni za vrnitev na privzeti gorski model">
+            <svg class="gauge-svg" viewBox="0 0 120 120"><circle class="gauge-bg" cx="60" cy="60" r="50"></circle><circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="50"></circle></svg>
+            <div class="gauge-center"><span id="gauge-pct" class="gauge-pct">—</span><span id="gauge-sub" class="gauge-sub">MOTO SCORE</span></div>
+          </div>
+          <div id="sun-arc-box" class="sun-arc-box" title="Dolžina dneva ter sončni vzhod in zahod na izbrani dan">
+            <svg class="sun-arc-svg" viewBox="0 0 146 66">
+              <path d="M 16 60 A 57 57 0 0 1 130 60" fill="none" stroke="#d9a426" stroke-width="3.2" stroke-linecap="round"/>
+              <text id="sun-dur-txt" class="sun-dur" x="73" y="49" text-anchor="middle">—</text>
+            </svg>
+            <div class="sun-foot">
+              <span id="sun-rise" class="sun-time">—</span>
+              <svg class="sun-icon-svg" viewBox="0 0 36 22" aria-hidden="true"><path d="M 9 18 A 9 9 0 0 1 27 18 Z" fill="#eab308"/><polygon points="18,1 15.5,6.5 20.5,6.5" fill="#eab308"/><polygon points="7.5,5 10.5,9.5 13.5,7" fill="#eab308"/><polygon points="28.5,5 25.5,9.5 22.5,7" fill="#eab308"/><polygon points="2,13 7,14.5 8,11" fill="#eab308"/><polygon points="34,13 29,14.5 28,11" fill="#eab308"/></svg>
+              <span id="sun-set" class="sun-time">—</span>
+            </div>
+            <span id="sun-note" class="sun-note"></span>
+          </div>
+          <div id="temp-arc-box" class="temp-arc-box" title="Pričakovana najnižja in najvišja temperatura na trasi med vožnjo">
+            <svg class="temp-arc-svg" viewBox="0 0 130 66">
+              <defs><linearGradient id="tempArcGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+              <path d="M 14 58 A 51 51 0 0 1 116 58" fill="none" stroke="url(#tempArcGrad)" stroke-width="3.2" stroke-linecap="round"/>
+              <text x="65" y="50" text-anchor="middle" font-size="29">🏍️</text>
+            </svg>
+            <div class="temp-foot"><span id="temp-min-val" class="temp-val temp-min">—</span><span class="temp-sep">/</span><span id="temp-max-val" class="temp-val temp-max">—</span></div>
+            <span id="temp-note" class="temp-note"></span>
+          </div>
+        </div>
+        <div>
+          <div class="verdict-top"><span id="status-chip" class="status-chip">STATUS: PREVERJAM</span><span id="model-active-badge" class="model-badge" style="display:none" onclick="resetToDefaultModel()" title="Klikni za vrnitev na privzeti model"></span></div>
+          <div id="gear-banner" class="gear-banner gear-warn">⏳ Preverjam vreme, opremo, cestnino in razmere …</div>
+          <div id="verdict-pills" class="verdict-pills"></div>
+          <div id="dep-compare" class="dep-compare" style="display:none"></div>
+          <div id="model-compare" class="model-compare"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-stops" class="panel">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>🕒 Točke, postanki in časovnica</h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('panel-stops')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+    </div>
+    <div class="panel-body">
+      <div id="trip-summary" class="trip-summary">Računam trajanje vožnje …</div>
+      <div id="stops-top-bar" class="break-presets" style="display:none">
+        <button id="collapse-stops-top-btn" type="button" class="preset-btn" onclick="toggleStopsExpanded(false)">▴ Strni vmesne točke</button>
+        <button id="clear-breaks-btn" type="button" class="preset-btn preset-clear" style="display:none">✕ Brez pavz</button>
+      </div>
+      <div id="toll-breakdown" class="toll-breakdown" style="display:none"></div>
+      <div id="stops" class="stops-compact"></div>
+      <div id="stops-bottom-bar" class="stops-bottom-bar">
+        <button type="button" class="preset-btn" onclick="toggleStopsExpanded(false)">▴ Strni vmesne točke</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-map" class="panel">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>🗺️ Zemljevid trase <span class="sub-hint">Vklopi radar, temni zemljevid ali črpalke</span></h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('panel-map')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+    </div>
+    <div class="panel-body">
+      <div id="map" aria-label="Zemljevid trase"></div>
+      <div class="map-layers-bar">
+        <button id="toggle-radar-btn" type="button" class="layer-toggle">🌧️ Radar napoved (+6h)</button>
+        <button id="toggle-dark-map-btn" type="button" class="layer-toggle">🌑 Temni zemljevid</button>
+        <button id="toggle-fuel-btn" type="button" class="layer-toggle">⛽ Bencinske črpalke</button>
+        <a id="windy-sat-link" class="ext-btn" href="https://www.windy.com" target="_blank" rel="noopener">🛰️ Satelit &amp; oblaki (Windy) ↗</a>
+      </div>
+      <div id="radar-bar" class="radar-bar">
+        <button id="radar-play-btn" type="button" class="radar-play-btn">▶ Predvajaj</button>
+        <input id="radar-slider" class="radar-slider" type="range" min="0" max="12" value="0">
+        <span id="radar-time" class="radar-time">—</span>
+        <span id="radar-msg" class="sub-hint" style="color:#bae6fd">Napoved od odhoda (+0h do +6h)</span>
+        <span class="radar-legend"><span><i class="rdot" style="background:#475569"></i>Oblaki</span><span><i class="rdot" style="background:#0284c7"></i>Dež</span><span><i class="rdot" style="background:#7c3aed"></i>Plohe</span><span><i class="rdot" style="background:#db2777"></i>Nalivi</span><span><i class="rdot" style="background:#06b6d4"></i>Sneg</span></span>
+      </div>
+      <div id="map-legend" class="map-legend"></div>
+    </div>
+  </section>
+
+  <section id="panel-elev" class="panel">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>⛰️ Višinski profil trase</h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('panel-elev')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+    </div>
+    <div class="panel-body">
+      <div id="elev-stats" class="elev-stats"></div>
+      <div id="elev-wrap" class="elev-wrap"><p class="muted">Nalagam nadmorske višine prelazov …</p></div>
+    </div>
+  </section>
+
+  <section id="panel-weather" class="panel">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>🌦️ Vreme na točkah <span class="sub-hint">Klik za fokus na zemljevidu</span></h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('panel-weather')" title="Strni ali razširi rubriko" aria-expanded="true">−</button>
+    </div>
+    <div class="panel-body"><div id="weather" class="weather-grid"><p class="muted">Vremenska napoved se bo naložila po izračunu časov prihoda.</p></div></div>
+  </section>
+
+  <section id="road-panel" class="panel collapsed">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>🚧 Cestne informacije in radarji <span id="road-count-badge" class="sub-hint">(nalagam …)</span></h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('road-panel')" title="Razširi ali strni rubriko" aria-expanded="false">+</button>
+    </div>
+    <div class="filter-tabs" role="tablist">
+      <button type="button" class="tab-btn" data-filter="all">Vse</button>
+      <button type="button" class="tab-btn" data-filter="work">🚧 Dela</button>
+      <button type="button" class="tab-btn" data-filter="closure">⛔ Zapore</button>
+      <button type="button" class="tab-btn" data-filter="event">🏁 Prireditve</button>
+      <button type="button" class="tab-btn" data-filter="police">🚓 Radarji / nadzor</button>
+    </div>
+    <div class="panel-body">
+      <div id="road-list" class="road-grid"><p class="muted">Preverjam OpenStreetMap (radarji, sekcijski merilniki, zapore, dela) in razmere na prelazih …</p></div>
+      <div class="road-links">
+        <span>V živo (kontrole, radarji, nesreče):</span>
+        <a id="waze-live-link" class="ext-btn" href="https://www.waze.com/live-map" target="_blank" rel="noopener">🚓 Waze Live ↗</a>
+        <a id="blitzer-live-link" class="ext-btn" href="https://map.blitzer.de/" target="_blank" rel="noopener">🎯 Blitzer.de (CamSam) ↗</a>
+        <a class="ext-btn" href="https://speedcams.world/" target="_blank" rel="noopener">📡 SpeedCams.world ↗</a>
+        <a class="ext-btn" href="https://mapatlas.eu/tools/speed-camera-map" target="_blank" rel="noopener">🧭 MapAtlas SpeedCam ↗</a>
+        <a id="gmaps-live-link" class="ext-btn" href="https://www.google.com/maps" target="_blank" rel="noopener">🗺️ Google Promet ↗</a>
+        <a class="ext-btn" href="https://traffic.buergernetz.bz.it/it/" target="_blank" rel="noopener">Alto Adige ↗</a>
+        <a class="ext-btn" href="https://www.venetostrade.it/public/" target="_blank" rel="noopener">Veneto Strade ↗</a>
+        <a class="ext-btn" href="https://www.fvgstrade.it/" target="_blank" rel="noopener">FVG Strade ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-cameras" class="panel collapsed">
+    <div class="panel-head">
+      <div class="panel-title-wrap"><h2>📷 Live kamere ob poti <span id="cam-count-badge" class="sub-hint">(iščem …)</span></h2></div>
+      <button type="button" class="collapse-btn" onclick="togglePanel('panel-cameras')" title="Razširi ali strni kamere" aria-expanded="false">+</button>
+    </div>
+    <div class="panel-body"><div id="cam-grid" class="cam-grid"><p class="muted">Iščem spletne kamere na prelazih in ob trasi …</p></div></div>
+  </section>
+
+  <footer>
+    <div>
+      Časi vožnje ločeno upoštevajo AC in ostale ceste ter postanke. Cestnine za motor (2026): IT plačljive AC (~0,079–0,093 €/km; brezplačne npr. A34 niso vštete), AT/SLO vinjete ter plačljivi prelazi/predori.
+      Privzeti gorski model vremena: Open-Meteo Alpe (DWD ICON-D2 2 km + ECMWF 9 km). Črpalke, radarji in zapore (SLO/HR/AT/IT): Geofabrik Postpass &amp; OpenStreetMap Overpass. Kamere: WhatsUpCams (prednostno), Hribi.net/DARS, Open Data Hub, Arabba.it &amp; Panomax 360°.
+    </div>
+    <div class="author-sign">
+      <span class="author-name">🏍️ RideCheck v3.2.2 · Zasnova in izdelava: <b>Goran K.</b></span>
+      <a class="author-mail" href="mailto:m4dj@hotmail.com?subject=RideCheck%20v3.2.2%20%E2%80%93%20predlog">✉️ Predlogi: m4dj@hotmail.com</a>
+    </div>
+  </footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const APP_VERSION='3.2.2';
+const BUILTIN_ROUTES=[{id:'dolomiti-classic',name:'Trasa 01 · Dolomiti Classic',builtin:true,stops:[
+  {name:"Vrtojba – začetek",lat:45.9192762,lon:13.6210833},{name:"Tolmezzo",lat:46.4030,lon:13.0140},
+  {name:"Forni di Sopra",lat:46.4236602,lon:12.5817974},{name:"Passo Mauria",lat:46.4577778,lon:12.5125},
+  {name:"Auronzo di Cadore",lat:46.5540,lon:12.4430},{name:"Cortina d'Ampezzo",lat:46.5378431,lon:12.1358821},
+  {name:"Passo Falzarego – prvi prehod",lat:46.5006891,lon:11.9934480},{name:"Passo Pordoi",lat:46.4888128,lon:11.8117568},
+  {name:"Passo Gardena",lat:46.5500,lon:11.809444},{name:"Passo Campolongo",lat:46.5113960,lon:11.8742681},
+  {name:"Passo Falzarego – drugi prehod",lat:46.5197060,lon:12.0254189},{name:"Passo della Mauria – povratek",lat:46.4577778,lon:12.5125},
+  {name:"Vrtojba – zaključek",lat:45.9192762,lon:13.6210833}
+]}];
+
+const OVERPASS_ENDPOINTS=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const WEATHER_MODELS=[{id:'best_match',label:'Alpe (Privzeti · ICON-D2)',short:'Privzeti'},{id:'ecmwf_ifs025',label:'ECMWF (9 km)',short:'ECMWF'},{id:'icon_seamless',label:'DWD ICON',short:'ICON'},{id:'meteofrance_seamless',label:'AROME (2,5 km)',short:'AROME'},{id:'gfs_seamless',label:'NOAA GFS',short:'GFS'}];
+const ALPINE_TOLLS=[
+  {id:'karawanken',name:'Predor Karavanke (A11)',lat:46.4980,lon:14.0110,radius:1400,price:9.00,perPass:true,type:'tunnel'},
+  {id:'tauern',name:'Turski predor / A10 Sondermaut',lat:47.1400,lon:13.4280,radius:1600,price:15.00,perPass:true,type:'tunnel'},
+  {id:'brenner',name:'Brenner avtocesta (A13)',lat:47.0070,lon:11.5060,radius:1400,price:12.50,perPass:true,type:'tunnel'},
+  {id:'arlberg',name:'Predor Arlberg (S16)',lat:47.1310,lon:10.2200,radius:1500,price:13.00,perPass:true,type:'tunnel'},
+  {id:'bosruck',name:'Predor Bosruck (A9)',lat:47.6150,lon:14.3550,radius:1500,price:7.00,perPass:true,type:'tunnel'},
+  {id:'gleinalm',name:'Predor Gleinalm (A9)',lat:47.2500,lon:15.0550,radius:1500,price:12.00,perPass:true,type:'tunnel'},
+  {id:'felbertauern',name:'Predor Felbertauern',lat:47.1190,lon:12.5050,radius:1200,price:13.50,perPass:true,type:'tunnel'},
+  {id:'grossglockner',name:'Großglockner Hochalpenstraße',lat:47.0830,lon:12.8425,radius:1500,price:36.50,perPass:false,type:'pass'},
+  {id:'nockalm',name:'Nockalmstraße',lat:46.8950,lon:13.7880,radius:1500,price:18.50,perPass:false,type:'pass'},
+  {id:'villacher',name:'Villacher Alpenstraße',lat:46.5975,lon:13.7130,radius:1200,price:15.00,perPass:false,type:'pass'},
+  {id:'gerlos',name:'Gerlos Alpenstraße',lat:47.2350,lon:12.1180,radius:1200,price:9.50,perPass:false,type:'pass'},
+  {id:'malta',name:'Malta Hochalmstraße',lat:47.0400,lon:13.3850,radius:1500,price:13.00,perPass:false,type:'pass'},
+  {id:'timmelsjoch',name:'Timmelsjoch / Passo Rombo',lat:46.9055,lon:11.0975,radius:1200,price:18.00,roundTrip:25.00,perPass:true,type:'pass'},
+  {id:'silvretta',name:'Silvretta Hochalpenstraße',lat:46.9175,lon:10.0920,radius:1200,price:14.50,perPass:false,type:'pass'},
+  {id:'muntlaschera',name:'Predor Munt la Schera (Livigno)',lat:46.6330,lon:10.1930,radius:1200,price:25.00,perPass:true,type:'tunnel'}
+];
+
+const WUC_CAMS=[
+  {id:'cam-wuc-ng',name:'Nova Gorica / Gorizia (panorama)',area:'SLO / Goriška',lat:45.9560,lon:13.6480,url:'https://www.whatsupcams.com/en/webcams/slovenia/goriska/nova-gorica/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2025/08/02222535/webcam_nova_gorica.webp',src:'WhatsUpCams'},
+  {id:'cam-wuc-forni',name:'Forni di Sopra · Dolomiti FVG',area:'Furlanija · 907 m',lat:46.4237,lon:12.5818,url:'https://www.whatsupcams.com/en/webcams/italy/friuli-venezia-giulia/forni-di-sopra/',img:'https://www.fornidisopra.it/webcam_fornidisopra.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-auronzo',name:'Auronzo / Misurina · Monte Agudo',area:'Cadore · 1380 m',lat:46.5540,lon:12.4430,url:'https://www.whatsupcams.com/en/webcams/italy/veneto/auronzo/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2018/01/13003709/auronzo_sponsoredby_okvir.png',src:'WhatsUpCams'},
+  {id:'cam-wuc-nagler',name:'Rifugio Nagler · pogled na Falzarego',area:'Alta Badia / Falzarego',lat:46.5780,lon:11.9300,url:'https://www.whatsupcams.com/en/webcams/italy/trentino-alto-adige/badia/rifugio-nagler-webcam-santa-croce-dolomites/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2017/01/16132516/live-webcam-rifugio-nagler-alta-badia-dolomites-dolomiti.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-arabba',name:'Arabba · Dolomiti / Passo Campolongo',area:'Arabba · 1602 m',lat:46.4980,lon:11.8740,url:'https://www.whatsupcams.com/en/webcams/italy/veneto/arabba/live-webcam-arabba-hotel-malita-livinallongo-dolomites/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2021/01/13003613/hotel-malita-webcam-arabba-300x169.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-colfosco',name:'Colfosco · pogled na Passo Gardena',area:'Alta Badia · 1645 m',lat:46.5490,lon:11.8550,url:'https://www.whatsupcams.com/en/webcams/italy/trentino-alto-adige/corvara-in-badia/webcam-colfosco-view-to-passo-gardena-dolomites/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2017/02/16114635/live-webcam-colfosco-passo-gardena-livecam-dolomiti.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-badia',name:'Alta Badia · Piz La Ila',area:'Val Badia · 2077 m',lat:46.5830,lon:11.8920,url:'https://www.whatsupcams.com/en/webcams/italy/trentino-alto-adige/badia/alta-badia-live-piz-la-ila-webcam-dolomites/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2017/01/16130231/alta-badia-live-webcam-club-moritzino-dolomiti-piz-la-lla.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-kronplatz',name:'Kronplatz / Plan de Corones',area:'Val Pusteria · 2275 m',lat:46.7380,lon:11.9580,url:'https://www.whatsupcams.com/en/webcams/italy/trentino-alto-adige/brunico/kronplatz-mountain-peak-webcam-live-plan-de-corones/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2023/08/25110434/webcam-kronplatz-gipfel-plan-de-corones-vetta.jpg',src:'WhatsUpCams'},
+  {id:'cam-wuc-kg',name:'Kranjska Gora · Julijske Alpe',area:'SLO · 810 m',lat:46.4840,lon:13.7870,url:'https://www.whatsupcams.com/sl/kamere/slovenija/kranjska-gora/kranjska-gora-webcam-v-zivo/',img:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2025/08/03145806/webcam_kranjska_gora_01.webp',src:'WhatsUpCams'},
+  {id:'cam-wuc-tarvisio',name:'Tarvisio · Piazza Unità',area:'FVG · 754 m',lat:46.5050,lon:13.5790,url:'https://www.whatsupcams.com/en/webcams/italy/friuli-venezia-giulia/tarvisio/',img:'https://cdn.whatsupcams.com/snapshot/it_tarvisio01.jpg',src:'WhatsUpCams'}
+];
+const ALT_CAMS=[
+  {id:'cam-vrtojba',name:'MP Vrtojba (H4)',area:'SLO / Meja',lat:45.9193,lon:13.6211,url:'https://www.hribi.net/spletna_kamera/vrtojba_/1943',img:'https://kamere.dars.si/kamere/snvprebrnice/H4_0780_km1_VN0780_01.jpg',fallbackImg:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2025/08/02222535/webcam_nova_gorica.webp',src:'Hribi.net · DARS'},
+  {id:'cam-tolmezzo',name:'Tolmezzo / Carnia (FVG)',area:'Furlanija',lat:46.4030,lon:13.0140,url:'https://www.osmer.fvg.it/webcam.php',src:'OSMER FVG'},
+  {id:'cam-cortina',name:"Cortina d'Ampezzo · Panoramica",area:'Ampezzo · 1224 m',lat:46.5378,lon:12.1359,url:'https://cortina.panomax.com/',img:'https://live-image.panomax.com/cams/2880/cortina.jpg',fallbackImg:'https://panodata.panomax.com/cams/2880/preview_og.jpg',src:'Panomax 360°'},
+  {id:'cam-falzarego',name:'Passo Falzarego / Lagazuoi',area:'Prelaz · 2105 m',lat:46.5189,lon:12.0089,url:'https://www.skylinewebcams.com/en/webcam/italia/veneto/belluno/passo-falzarego.html',fallbackImg:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2017/01/16132516/live-webcam-rifugio-nagler-alta-badia-dolomites-dolomiti.jpg',src:'SkylineWebcams'},
+  {id:'cam-pordoi',name:'Passo Pordoi · Sella Panomax',area:'Prelaz · 2239 m',lat:46.4888,lon:11.8118,url:'https://pordoi.panomax.com/',img:'https://www.firenzemeteo.it/webcam/alpi/trentino-alto-adige/img/webcam-passo-pordoi-ss48.jpg',fallbackImg:'https://panodata.panomax.com/cams/1134/preview_og.jpg',src:'Panomax 360°'},
+  {id:'cam-campolongo',name:'Passo Campolongo / Arabba',area:'Prelaz · 1875 m',lat:46.5114,lon:11.8743,url:'https://www.arabba.it/en/webcam-arabba-dolomites/43-0.html',img:'https://cdn.skylinewebcams.com/851.jpg',fallbackImg:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2021/01/13003613/hotel-malita-webcam-arabba-300x169.jpg',src:'Arabba.it'},
+  {id:'cam-karawanken',name:'Predor Karavanke (SLO/AT)',area:'A2 / A11',lat:46.4980,lon:14.0110,url:'https://www.asfinag.at/en/traffic-information/webcams/',src:'ASFINAG'},
+  {id:'cam-grossglockner',name:'Großglockner · KFJ-Höhe / Edelweiß',area:'Visokogorska cesta · 2571 m',lat:47.0830,lon:12.8425,url:'https://grossglockner.panomax.com/',img:'https://panodata.panomax.com/cams/7/preview_og.jpg',fallbackImg:'https://live-image.panomax.com/cams/7/recent_reduced.jpg',src:'Panomax 360°'},
+  {id:'cam-brenner',name:'Prelaz Brenner (A13 / A22)',area:'AT–IT · 1370 m',lat:47.0070,lon:11.5060,url:'https://www.autobrennero.it/en/travel-with-us/webcams/',src:'Autobrennero'},
+  {id:'cam-vrsic',name:'Prelaz Vršič / Kranjska Gora',area:'SLO · 1611 m',lat:46.4335,lon:13.7436,url:'https://www.promet.si/sl/kamere',fallbackImg:'https://wuc-wp-uploads.s3.eu-central-1.amazonaws.com/wp-content/uploads/2025/08/03145806/webcam_kranjska_gora_01.webp',src:'Promet.si'}
+];
+
+const SL_DAYS_SHORT=['ned.','pon.','tor.','sre.','čet.','pet.','sob.'];
+const HIGH_PASS_KEYS=['Passo Pordoi','Passo Gardena','Passo Falzarego','Passo Campolongo','Großglockner','Grossglockner','Nockalm','Timmelsjoch','Silvretta','Mangart','Vršič'];
+const LS_ROUTES_KEY='moto_dolomiti_custom_routes_v1',LS_BREAKS_KEY='moto_dolomiti_breaks_v1';
+const $=id=>document.getElementById(id),CIRCUM=2*Math.PI*50;
+const map=L.map('map',{zoomControl:true,preferCanvas:true});
+const tileLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',crossOrigin:true}).addTo(map);
+const ResetViewControl=L.Control.extend({options:{position:'topright'},onAdd:function(){const b=L.DomUtil.create('button','map-reset-btn');b.type='button';b.innerHTML='↺ Cela trasa';b.title='Ponastavi pogled na celotno traso';L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,'click',resetMapView);return b}});
+map.addControl(new ResetViewControl());
+
+let customRoutes=loadJson(LS_ROUTES_KEY,[]),savedBreaks=loadJson(LS_BREAKS_KEY,{}),activeRouteId='dolomiti-classic',stops=[];
+let stopMarkers=[],roadMarkers=[],fuelMarkers=[],routeLayer=null,highlightMarker=null,routeCoords=[],stopRouteIdx=[],baseLegs=[],baseOtherAvg=55,routeKm=0,totalHwKm=0,totalOtKm=0;
+let tollInfo={itEur:0,tollKm:0,sloVignette:false,atVignette:false,chVignette:false,items:[],totalDirectEur:0};
+let arrivalSec=[],departureSec=[],departureDate=null,cachedWeatherRaw=null,cachedWeatherAll=null,cachedWeatherAllIdx=[],cachedWeatherRouteId=null,cachedOsmRes={items:[],ok:true,err:''},cachedFuelStations=null,fuelVisible=false,fuelRouteId=null;
+let radarOn=false,darkMapOn=false,gridRaw=null,gridBounds=null,gridRouteId=null,forecastFrames=[],forecastOverlay=null,radarTimer=null;
+let currentRoadItems=[],currentCams=[],activeFilter=null,stopsExpanded=false,hereStopIdx=null,lastWeatherSamples=null,routeReady=false,reqSeq=0,cycleIndexByCat={},primarySummary=null,previewModelId='best_match',modelScoresCache={},copyBtnTimer=null;
+const GRID_N=7,RADAR_CANVAS=document.createElement('canvas');RADAR_CANVAS.width=260;RADAR_CANVAS.height=260;
+
+function loadJson(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}}
+function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtEur=v=>`${v.toFixed(2).replace('.',',')} €`,setStatus=s=>{$('status').textContent=s},localDateTime=(d,t)=>new Date(`${d}T${t}:00`);
+const fmtDur=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h>0?`${h} h ${String(m%60).padStart(2,'0')} min`:`${m} min`};
+const fmtClock=(b,s)=>new Date(b.getTime()+s*1000).toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'});
+function todayDateStr(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
+function shiftDateStr(dateStr,days){const d=new Date(`${dateStr}T12:00:00`);d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmtDateSl(dateStr){if(!dateStr||!/^\d{4}-\d{2}-\d{2}$/.test(dateStr))return '—';const[y,m,d]=dateStr.split('-');return `${Number(d)}. ${Number(m)}. ${y}`}
+function shortDayAbbr(dateStr){const d=new Date(`${dateStr}T12:00:00`);return isNaN(d)?'':SL_DAYS_SHORT[d.getDay()]}
+const noteHtml=(ico,txt)=>`<span class="note-ico">${ico}</span><span class="note-txt">${esc(txt)}</span>`;
+const stripStopSuffix=n=>String(n||'').replace(/\s*[–—-]\s*(začetek|zaključek|povratek|prvi prehod|drugi prehod).*$/i,'').trim();
+
+function cleanStopNameForUrl(p){
+  let nm=stripStopSuffix(p.name);
+  if(!nm||/^Točka\s+\d+$/i.test(nm))return `${Number(p.lat).toFixed(6)},${Number(p.lon).toFixed(6)}`;
+  return encodeURIComponent(nm).replace(/%20/g,'+').replace(/%2C/gi,',').replace(/'/g,'%27');
+}
+function ensureHlSl(url){
+  if(/[?&]hl=/i.test(url))return url.replace(/([?&]hl=)[^&]+/i,'$1sl');
+  return url+(url.includes('?')?'&':'?')+'hl=sl';
+}
+function getRouteGoogleMapsUrl(route=getCurrentRoute()){
+  if(route?.sourceUrl&&/(?:google\.[^/]+\/maps|maps\.google\.[^/]+)/i.test(route.sourceUrl))return ensureHlSl(route.sourceUrl);
+  const pts=route?.stops||stops;
+  if(!pts.length)return 'https://www.google.com/maps?hl=sl';
+  const path=pts.map(cleanStopNameForUrl).join('/');
+  const mid=pts[Math.floor(pts.length/2)];
+  const dataStops=pts.map(p=>`!1m3!2m2!1d${Number(p.lon).toFixed(7)}!2d${Number(p.lat).toFixed(7)}`).join('');
+  const innerCnt=pts.length*4+1,outerCnt=pts.length*4+2;
+  return `https://www.google.com/maps/dir/${path}/@${Number(mid.lat).toFixed(5)},${Number(mid.lon).toFixed(5)},9z/data=!4m${outerCnt}!4m${innerCnt}${dataStops}!3e0?hl=sl`;
+}
+async function copyTextToClipboard(text,allowPrompt=true){
+  if(navigator.clipboard&&window.isSecureContext){
+    try{await navigator.clipboard.writeText(text);return true}catch{}
+  }
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{ok=false}
+  ta.remove();
+  if(!ok&&allowPrompt)window.prompt('Kopiraj polni Google Maps link:',text);
+  return ok;
+}
+function flashCopiedBtn(){
+  const btn=$('copy-maps-link-btn'),lbl=$('copy-link-lbl');
+  clearTimeout(copyBtnTimer);
+  btn.classList.add('copied');lbl.textContent='Kopirano!';
+  copyBtnTimer=setTimeout(()=>{btn.classList.remove('copied');lbl.textContent='Link'},2200);
+}
+async function copyCurrentRouteGoogleLink(){
+  const cur=getCurrentRoute(),url=getRouteGoogleMapsUrl(cur);
+  const ok=await copyTextToClipboard(url,true);
+  if(ok){flashCopiedBtn();setStatus(`Google Maps link za "${cur.name}" je kopiran v odložišče.`)}
+  closeExportMenu();
+}
+async function shareCurrentRouteGoogleLink(){
+  const cur=getCurrentRoute(),url=getRouteGoogleMapsUrl(cur);
+  closeExportMenu();
+  const copied=await copyTextToClipboard(url,false);
+  if(navigator.share){
+    try{
+      await navigator.share({title:`RideCheck · ${cur.name}`,text:`Moto trasa ${cur.name}${routeKm>0?` (${Math.round(routeKm)} km)`:''}:`,url});
+      if(copied)flashCopiedBtn();
+      setStatus(`Link trase "${cur.name}" pripravljen za deljenje.`);
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError'){
+        if(copied){flashCopiedBtn();setStatus(`Link trase "${cur.name}" je ostal kopiran v odložišču.`)}
+        return;
+      }
+    }
+  }
+  if(copied){
+    flashCopiedBtn();
+    setStatus(`Link trase "${cur.name}" kopiran v odložišče! Prilepi ga v WhatsApp, Viber, Messenger ali e-pošto.`);
+  }else{
+    window.prompt('Kopiraj in deli link trase:',url);
+  }
+}
+function closeExportMenu(){
+  $('export-menu')?.classList.remove('open');
+  $('export-caret-btn')?.setAttribute('aria-expanded','false');
+}
+
+window.togglePanel=function(id,forceOpen){
+  const el=$(id);if(!el)return;
+  const col=typeof forceOpen==='boolean'?!forceOpen:!el.classList.contains('collapsed');
+  el.classList.toggle('collapsed',col);
+  const btn=el.querySelector(':scope > .panel-head .collapse-btn');
+  if(btn){
+    const main=btn.querySelector('.cb-main');
+    if(main)main.textContent=col?'+':'−';
+    else btn.textContent=col?'+':'−';
+    btn.setAttribute('aria-expanded',String(!col));
+  }
+  if(id==='road-panel'){
+    if(col){activeFilter=null;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'))}
+    else if(!activeFilter){activeFilter='all';document.querySelector('.tab-btn[data-filter="all"]')?.classList.add('active');renderRoadList(cachedOsmRes.ok)}
+  }
+  if(id==='panel-waypoints'&&col&&hereStopIdx!==null){hereStopIdx=null;renderWaypointsPanel()}
+  if(id==='panel-stops'&&col&&stopsExpanded){stopsExpanded=false;if(arrivalSec.length)renderStops(getRouteBreaks())}
+  if(!col&&id==='panel-map')setTimeout(()=>map.invalidateSize(true),60);
+};
+function openPanelAndScroll(id,filter){
+  if(filter){
+    activeFilter=filter;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+    renderRoadList(cachedOsmRes.ok);
+  }
+  togglePanel(id,true);$(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+function scrollToMapPanel(){togglePanel('panel-map',true);const el=$('panel-map');window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-8),behavior:'smooth'})}
+window.camImgFallback=function(img){
+  const fb=img.dataset.fb;
+  if(fb){img.removeAttribute('data-fb');img.src=fb;return}
+  const d=document.createElement('div');d.className='cam-placeholder';d.textContent=`📷 Kamera v živo${img.dataset.src?' · '+img.dataset.src:''}`;img.replaceWith(d);
+};
+
+function resetMapView(){
+  map.closePopup();if(highlightMarker){map.removeLayer(highlightMarker);highlightMarker=null}cycleIndexByCat={};
+  if(routeLayer)map.flyToBounds(routeLayer.getBounds(),{padding:[28,28],duration:.55});
+  else if(stops.length)map.flyToBounds(L.latLngBounds(stops.map(p=>[p.lat,p.lon])),{padding:[30,30],duration:.55});
+}
+const allRoutes=()=>[...BUILTIN_ROUTES,...customRoutes],getCurrentRoute=()=>allRoutes().find(r=>r.id===activeRouteId)||BUILTIN_ROUTES[0];
+function getRouteBreaks(){const a=savedBreaks[activeRouteId];return(Array.isArray(a)&&a.length===stops.length)?a:stops.map(()=>0)}
+
+function populateRouteDropdown(){
+  const routes=allRoutes();
+  $('route-select').innerHTML=routes.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} (${r.stops.length} točk)</option>`).join('');
+  $('route-select').value=activeRouteId;const cur=getCurrentRoute();
+  $('delete-route-btn').style.display=cur.builtin?'none':'inline-block';$('route-subtitle').textContent=`${cur.name} · različica ${APP_VERSION}`;
+  stops=cur.stops;updateControlsMini();renderWaypointsPanel();
+  $('menu-open-gmaps-link').href=getRouteGoogleMapsUrl(cur);
+  const mid=stops[Math.floor(stops.length/2)];
+  $('waze-live-link').href=`https://www.waze.com/live-map?lat=${mid.lat.toFixed(4)}&lon=${mid.lon.toFixed(4)}&zoom=10`;
+  $('blitzer-live-link').href=`https://map.blitzer.de/?lat=${mid.lat.toFixed(4)}&lng=${mid.lon.toFixed(4)}&z=10`;
+  $('gmaps-live-link').href=`https://www.google.com/maps/@${mid.lat.toFixed(4)},${mid.lon.toFixed(4)},10z/data=!5m1!1e1`;
+  $('windy-sat-link').href=`https://www.windy.com/${mid.lat.toFixed(3)}/${mid.lon.toFixed(3)}?satellite,${mid.lat.toFixed(3)},${mid.lon.toFixed(3)},8`;
+}
+function updateControlsMini(){
+  const cur=getCurrentRoute(),dFmt=fmtDateSl($('date').value);
+  $('date-display-txt').textContent=dFmt;
+  $('controls-mini').textContent=`${cur.name} · ${dFmt} ob ${$('departure').value||'—'}`;
+}
+
+function getStopWeatherAtTime(stopIdx,targetDate){
+  if(!cachedWeatherAll?.length||!cachedWeatherAllIdx.length||!targetDate)return null;
+  let bestPos=0,bestDist=Infinity;
+  cachedWeatherAllIdx.forEach((si,pos)=>{const d=Math.abs(si-stopIdx);if(d<bestDist){bestDist=d;bestPos=pos}});
+  const d=cachedWeatherAll[bestPos];
+  if(!d?.hourly?.time?.length)return null;
+  const f0=new Date(d.hourly.time[0]).getTime(),f1=new Date(d.hourly.time[d.hourly.time.length-1]).getTime(),ts=targetDate.getTime();
+  if(ts<f0-3600000||ts>f1+3600000)return null;
+  let idx=0,best=Infinity;
+  d.hourly.time.forEach((t,k)=>{const diff=Math.abs(new Date(t).getTime()-ts);if(diff<best){best=diff;idx=k}});
+  const v=k=>d.hourly[k]?.[idx];
+  return{temp:v('temperature_2m'),rain:v('precipitation_probability'),cloud:v('cloud_cover'),wind:v('wind_speed_10m'),mm:v('precipitation'),code:v('weather_code')};
+}
+function computeHereSummary(hereIdx){
+  if(hereIdx==null||hereIdx<0||hereIdx>=stops.length-1)return null;
+  const speed=Number($('speed').value)||55,acSpeed=Number($('ac-speed').value)||120,otherScale=baseOtherAvg>0?baseOtherAvg/speed:1,breaks=getRouteBreaks();
+  const isToday=$('date').value===todayDateStr();
+  let startDate=isToday?new Date():(departureDate&&departureSec[hereIdx]!=null?new Date(departureDate.getTime()+departureSec[hereIdx]*1000):new Date());
+  let remKm=0,remDriveSec=0,remBreakSec=0;const etaByStop={};
+  for(let i=hereIdx;i<stops.length-1;i++){
+    const l=baseLegs[i];
+    let legKm=0,legSec=0;
+    if(l){legKm=(l.hwKm||0)+(l.otKm||0);legSec=(l.hwKm/acSpeed)*3600+l.otSec*otherScale}
+    else{legKm=L.latLng(stops[i].lat,stops[i].lon).distanceTo(L.latLng(stops[i+1].lat,stops[i+1].lon))*1.32/1000;legSec=(legKm/speed)*3600}
+    remKm+=legKm;remDriveSec+=legSec;
+    etaByStop[i+1]=new Date(startDate.getTime()+(remDriveSec+remBreakSec)*1000);
+    if(i+1<stops.length-1)remBreakSec+=(breaks[i+1]||0)*60;
+  }
+  return{hereIdx,isToday,startDate,remKm,remDriveSec,remBreakSec,etaByStop};
+}
+window.toggleHereStop=function(idx){
+  hereStopIdx=(hereStopIdx===idx)?null:idx;
+  renderWaypointsPanel(lastWeatherSamples);
+};
+
+function computeStopAlerts(samples){
+  const dateStr=$('date').value;if(!dateStr)return{byIdx:{},uniqueList:[]};
+  const d=new Date(`${dateStr}T12:00:00`),m=d.getMonth()+1,day=d.getDate(),dow=d.getDay();
+  const win=(m===11&&day>=15)||m===12||m===1||m===2||m===3||(m===4&&day<=15);
+  const osmClosures=(cachedOsmRes.items||[]).filter(x=>x.cat==='closure');
+  const sellaEvent=(activeRouteId==='dolomiti-classic'&&(m===6||m===7||m===9)&&(dow===0||dow===6));
+  const sellaStops=['Passo Pordoi','Passo Gardena','Passo Campolongo'];
+  const byIdx={},uniqueMap=new Map();
+
+  stops.forEach((st,idx)=>{
+    const reasons=[],isHighPass=HIGH_PASS_KEYS.some(x=>st.name.toLowerCase().includes(x.toLowerCase()));
+    let level=null;
+
+    const nearOsm=osmClosures.find(o=>L.latLng(st.lat,st.lon).distanceTo(L.latLng(o.lat,o.lon))<=1800);
+    if(nearOsm){level='closure';reasons.push('OSM zapora')}
+
+    if(win&&isHighPass){level='closure';reasons.push('zima')}
+    if(sellaEvent&&sellaStops.some(k=>st.name.toLowerCase().includes(k.toLowerCase()))){
+      level='closure';reasons.push('prireditev');
+    }
+
+    let samp=samples?.find(s=>s.stopIdx===idx);
+    if(!samp&&departureDate&&arrivalSec[idx]!=null){
+      const etaD=new Date(departureDate.getTime()+arrivalSec[idx]*1000);
+      const w=getStopWeatherAtTime(idx,etaD);
+      if(w)samp={...w,stopIdx:idx};
+    }
+    if(samp){
+      const code=Number(samp.code??0),t=samp.temp;
+      if((code>=71&&code<=77)||code===85||code===86){if(!level)level='warn';reasons.push('sneg')}
+      else if(code>=95){if(!level)level='warn';reasons.push('nevihta')}
+      if(t!=null&&t<=1){if(!level)level='warn';reasons.push(`${Math.round(t)} °C`)}
+    }
+
+    if(level){
+      const cleanName=stripStopSuffix(st.name);
+      const item={stopIdx:idx,name:cleanName,level,reason:reasons.join(' · ')};
+      byIdx[idx]=item;
+      const key=cleanName.toLowerCase();
+      if(!uniqueMap.has(key))uniqueMap.set(key,item);
+      else if(level==='closure'&&uniqueMap.get(key).level!=='closure')uniqueMap.set(key,item);
+    }
+  });
+  return{byIdx,uniqueList:[...uniqueMap.values()]};
+}
+
+function renderWaypointsPanel(samples=lastWeatherSamples){
+  const first=stripStopSuffix(stops[0]?.name||''),mid=stripStopSuffix(stops[Math.floor(stops.length/2)]?.name||'').replace('Passo ','P. '),last=stripStopSuffix(stops[stops.length-1]?.name||'');
+  const alerts=computeStopAlerts(samples),cnt=alerts.uniqueList.length,hasClosure=alerts.uniqueList.some(a=>a.level==='closure');
+  const wpPanel=$('panel-waypoints'),wpBtn=$('wp-collapse-btn'),strip=$('wp-alerts-strip');
+
+  wpPanel.classList.toggle('has-multi-alerts',cnt>1);
+  if(cnt>1){
+    const miniTag=`<span class="wp-mini-warn">⚠️ ${cnt}× ${hasClosure?'zaprto':'pozor'}</span>`;
+    $('wp-mini').innerHTML=`<span>${stops.length} točk · ${esc(first)} → ${esc(mid)} → ${esc(last)}</span><span>·</span>${miniTag}`;
+    wpBtn.title=`Več točk na poti je ${hasClosure?'zaprtih/nedosegljivih':'tveganih'} (${cnt}) – klikni za podrobnosti`;
+  }else{
+    $('wp-mini').textContent=`${stops.length} točk · ${first} → ${mid} → ${last}`;
+    wpBtn.title='Razširi ali strni točke na poti';
+  }
+
+  $('wp-select').innerHTML=`<option value="">Izberi točko za skok na zemljevid (${stops.length} točk) …</option>`+stops.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.name)}</option>`).join('');
+
+  if(cnt>0){
+    strip.classList.add('open');
+    strip.classList.toggle('only-expanded',cnt>1);
+    const lbl=hasClosure?'⛔ Zaprto / nedosegljivo:':'⚠️ Razmere na prelazih:';
+    strip.innerHTML=`<span style="font-weight:700;color:${hasClosure?'#fecaca':'#fde68a'}">${lbl}</span>`+alerts.uniqueList.map(a=>`<button type="button" class="wp-alert-chip ${a.level==='warn'?'is-warn':''}" onclick="focusStop(${a.stopIdx})" title="Klikni za prikaz točke na zemljevidu"><span>${a.level==='closure'?'⛔':'⚠️'} ${esc(a.name)}</span>${a.reason?`<span style="opacity:.82">(${esc(a.reason)})</span>`:''}</button>`).join('');
+  }else{
+    strip.classList.remove('open','only-expanded');strip.innerHTML='';
+  }
+
+  if(hereStopIdx!=null&&(hereStopIdx<0||hereStopIdx>=stops.length-1))hereStopIdx=null;
+  const here=computeHereSummary(hereStopIdx),banner=$('wp-here-banner');
+  if(here){
+    const finEta=here.etaByStop[stops.length-1]?.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})||'—';
+    const brkPart=here.remBreakSec>0?` + <b>${fmtDur(here.remBreakSec)}</b> postankov`:'';
+    const startNote=here.isToday?`od zdaj (${here.startDate.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})})`:`od ${here.startDate.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})}`;
+    banner.classList.add('open');
+    banner.innerHTML=`<div>📍 Od <b>${here.hereIdx+1}. ${esc(stops[here.hereIdx].name)}</b> do cilja (${startNote}): 🛣️ še <b>${Math.round(here.remKm)} km</b> · 🏍️ <b>${fmtDur(here.remDriveSec)}</b>${brkPart} · 🏁 cilj ob <b>${finEta}</b></div><button type="button" class="wp-here-reset" onclick="toggleHereStop(${here.hereIdx})">✕ Ponastavi</button>`;
+  }else{
+    banner.classList.remove('open');banner.innerHTML='';
+  }
+  $('wp-flow').innerHTML=stops.map((s,i)=>{
+    const leg=baseLegs[i-1],km=leg?Math.round((leg.hwKm||0)+(leg.otKm||0)):0;
+    const isHere=here&&i===here.hereIdx,isPassed=here&&i<here.hereIdx,isAhead=here&&i>here.hereIdx;
+    const stAlert=alerts.byIdx[i];
+    let wxHtml='';
+    if(isAhead){
+      const etaD=here.etaByStop[i],etaStr=etaD?etaD.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'}):'—';
+      const w=etaD?getStopWeatherAtTime(i,etaD):null;
+      const alertPart=stAlert?`<span>· ${stAlert.level==='closure'?'⛔':'⚠️'} ${esc(stAlert.reason)}</span>`:'';
+      if(w){
+        const meta=weatherMeta(w.code,w.rain,w.mm);
+        const wCls=stAlert?.level==='closure'?'is-closed':(meta.rowCls==='is-rain'?'is-rain':(meta.rowCls==='is-storm'?'is-storm':((w.temp??10)<6?'is-cold':'')));
+        wxHtml=`<div class="wp-wx ${wCls}"><span>🕒 ${etaStr}</span><span>· ${meta.icon} ${w.temp==null?'—':Math.round(w.temp)+' °C'}</span><span>· 🌧️ ${w.rain==null?'—':w.rain+'%'}</span><span>· ${esc(meta.label)}</span>${alertPart}</div>`;
+      }else{
+        wxHtml=`<div class="wp-wx ${stAlert?.level==='closure'?'is-closed':''}"><span>🕒 ${etaStr}</span><span>· Vremenska napoved ni na voljo</span>${alertPart}</div>`;
+      }
+    }else if(stAlert&&!isPassed){
+      wxHtml=`<div class="wp-wx ${stAlert.level==='closure'?'is-closed':'is-warn'}"><span>${stAlert.level==='closure'?'⛔ Zaprto / nedosegljivo':'⚠️ Pozor'}: ${esc(stAlert.reason)}</span></div>`;
+    }
+    const rightBtn=i<stops.length-1
+      ?`<button type="button" class="wp-here-btn ${isHere?'active':''}" onclick="event.stopPropagation();toggleHereStop(${i})" title="Tukaj sem – preračunaj pot in vreme naprej do cilja">${isHere?'📍 Tukaj sem':'📍'}</button>`
+      :'';
+    const distLbl=i===0?'Začetek':(isHere?'Trenutno tukaj':`+${km} km`);
+    return `<div class="wp-step ${isHere?'is-here':(isPassed?'is-passed':'')} ${stAlert?.level==='closure'&&!isPassed?'is-closed':''}" onclick="focusStop(${i})"><div class="wp-left"><span class="wp-num">${i+1}</span><div class="wp-main"><span>${esc(s.name)}</span>${wxHtml}</div></div><div class="wp-right"><span class="wp-dist">${distLbl}</span>${rightBtn}</div></div>`;
+  }).join('');
+}
+
+function parseMapsDataBlocks(txt){
+  const m=txt.match(/data=([^?&#\s]+)/i);
+  if(!m)return null;
+  const tokens=m[1].split('!').filter(Boolean);
+  let i=0,routeBlockCount=null;
+  while(i<tokens.length){
+    const tk=tokens[i++];
+    const gm=tk.match(/^4m(\d+)$/);
+    if(gm){
+      const outerEnd=Math.min(tokens.length,i+Number(gm[1]));
+      while(i<outerEnd){
+        const inner=tokens[i++];
+        const im=inner.match(/^4m(\d+)$/);
+        if(im){routeBlockCount=Number(im[1]);break}
+        const og=inner.match(/^\d+m(\d+)$/);
+        if(og)i+=Number(og[1]);
+      }
+      break;
+    }
+    const og=tk.match(/^\d+m(\d+)$/);
+    if(og)i+=Number(og[1]);
+  }
+  if(routeBlockCount===null)return null;
+  const routeEnd=Math.min(tokens.length,i+routeBlockCount),blocks=[];
+  while(i<routeEnd){
+    const tk=tokens[i++];
+    const wm=tk.match(/^1m(\d+)$/);
+    if(wm){
+      const cnt=Number(wm[1]),sub=tokens.slice(i,i+cnt);
+      i+=cnt;
+      let lon1=null,lat2=null,lat3=null,lon4=null;
+      for(const st of sub){
+        if(lon1===null&&st.startsWith('1d'))lon1=parseFloat(st.slice(2));
+        else if(lat2===null&&st.startsWith('2d'))lat2=parseFloat(st.slice(2));
+        else if(lat3===null&&st.startsWith('3d'))lat3=parseFloat(st.slice(2));
+        else if(lon4===null&&st.startsWith('4d'))lon4=parseFloat(st.slice(2));
+      }
+      const valid=(la,lo)=>la!=null&&lo!=null&&!isNaN(la)&&!isNaN(lo)&&la>=-90&&la<=90&&lo>=-180&&lo<=180;
+      if(valid(lat3,lon4))blocks.push({lat:lat3,lon:lon4});
+      else if(valid(lat2,lon1))blocks.push({lat:lat2,lon:lon1});
+      else blocks.push(null);
+      continue;
+    }
+    const og=tk.match(/^\d+m(\d+)$/);
+    if(og)i+=Number(og[1]);
+  }
+  return blocks;
+}
+
+async function parseGoogleMapsUrl(txt,onProgress){
+  const names=[],dm=txt.match(/\/maps\/dir\/([^?]+)/i);
+  if(dm){
+    for(const rawSeg of dm[1].split('/').filter(Boolean)){
+      if(/^(@-?\d|data=)/i.test(rawSeg))break;
+      const d=decodeURIComponent(rawSeg.replace(/\+/g,' ')).trim();
+      if(d)names.push(d);
+    }
+  }
+  const coordRe=/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/;
+  const blocks=parseMapsDataBlocks(txt);
+  const out=[];
+  let biasLat=46.25,biasLon=13.50;
+
+  if(blocks&&blocks.length>=2){
+    for(let i=0;i<blocks.length;i++){
+      const blk=blocks[i],rawName=names[i]||'',cm=rawName.match(coordRe);
+      if(blk){
+        const stopName=(rawName&&!cm)?rawName.split(',')[0].trim():`Točka ${i+1}`;
+        out.push({name:stopName,lat:blk.lat,lon:blk.lon});
+        biasLat=blk.lat;biasLon=blk.lon;
+      }else if(cm){
+        const lat=parseFloat(cm[1]),lon=parseFloat(cm[2]);
+        if(lat>=-90&&lat<=90&&lon>=-180&&lon<=180){
+          out.push({name:`Točka ${i+1}`,lat,lon});
+          biasLat=lat;biasLon=lon;
+        }
+      }else if(rawName){
+        if(onProgress)onProgress(`⏳ Iščem točko ${i+1}/${blocks.length}: "${rawName}" …`);
+        const res=await geocodePlaceName(rawName,biasLat,biasLon);
+        if(res){out.push({name:rawName.split(',')[0].trim()||res.name,lat:res.lat,lon:res.lon});biasLat=res.lat;biasLon=res.lon}
+      }
+    }
+  }
+
+  if(out.length<2){
+    out.length=0;
+    const coords=[],re=/(?:!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)|!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?))/g;
+    let m;
+    while((m=re.exec(txt))!==null){
+      const lon=parseFloat(m[1]??m[4]),lat=parseFloat(m[2]??m[3]);
+      if(lat>=-90&&lat<=90&&lon>=-180&&lon<=180&&(!coords.length||Math.hypot(coords[coords.length-1].lat-lat,coords[coords.length-1].lon-lon)>0.0005))coords.push({lat,lon});
+    }
+    if(names.length>=2){
+      let cIdx=0;
+      for(let i=0;i<names.length;i++){
+        const rawName=names[i],cm=rawName.match(coordRe);
+        if(cm){
+          const lat=parseFloat(cm[1]),lon=parseFloat(cm[2]);
+          if(lat>=-90&&lat<=90&&lon>=-180&&lon<=180){out.push({name:`Točka ${i+1}`,lat,lon});biasLat=lat;biasLon=lon}
+        }else if(cIdx<coords.length){
+          const c=coords[cIdx++];
+          out.push({name:rawName.split(',')[0].trim()||`Točka ${i+1}`,lat:c.lat,lon:c.lon});
+          biasLat=c.lat;biasLon=c.lon;
+        }else{
+          if(onProgress)onProgress(`⏳ Iščem točko ${i+1}/${names.length}: "${rawName}" …`);
+          const res=await geocodePlaceName(rawName,biasLat,biasLon);
+          if(res){out.push({name:rawName.split(',')[0].trim()||res.name,lat:res.lat,lon:res.lon});biasLat=res.lat;biasLon=res.lon}
+        }
+      }
+    }
+    if(out.length<2&&coords.length>=2){
+      coords.forEach((c,i)=>out.push({name:names[i]&&!coordRe.test(names[i])?names[i].split(',')[0].trim():`Točka ${i+1}`,lat:c.lat,lon:c.lon}));
+    }
+  }
+
+  if(out.length<2)throw new Error('Iz Google Maps povezave ni bilo mogoče prebrati vsaj 2 točk.');
+  return out;
+}
+
+async function geocodePlaceName(query,biasLat=46.25,biasLon=13.50){
+  const q=query.trim();if(!q)return null;
+  try{
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),7000);
+    const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lat=${biasLat.toFixed(4)}&lon=${biasLon.toFixed(4)}`,{signal:ctrl.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json(),feats=d?.features||[];
+      if(feats.length){
+        const pick=feats.find(f=>{const[lon,lat]=f.geometry?.coordinates||[];return lat>=35&&lat<=71&&lon>=-12&&lon<=35&&L.latLng(lat,lon).distanceTo(L.latLng(biasLat,biasLon))<=650000})||feats[0];
+        const[lon,lat]=pick.geometry?.coordinates||[];
+        if(lat!=null&&lon!=null)return{name:q.split(',')[0].trim()||pick.properties?.name||q,lat:Number(lat),lon:Number(lon)};
+      }
+    }
+  }catch{}
+  try{
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),7000);
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=${encodeURIComponent(q)}`,{signal:ctrl.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const arr=await r.json();
+      if(Array.isArray(arr)&&arr.length){
+        const best=arr.slice().sort((a,b)=>L.latLng(Number(a.lat),Number(a.lon)).distanceTo(L.latLng(biasLat,biasLon))-L.latLng(Number(b.lat),Number(b.lon)).distanceTo(L.latLng(biasLat,biasLon)))[0];
+        return{name:q.split(',')[0].trim()||q,lat:parseFloat(best.lat),lon:parseFloat(best.lon)};
+      }
+    }
+  }catch{}
+  try{
+    const mainName=q.split(',')[0].trim(),ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),6000);
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(mainName)}&count=5&language=sl&format=json`,{signal:ctrl.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json(),arr=d?.results||[];
+      if(arr.length){
+        const best=arr.slice().sort((a,b)=>L.latLng(a.latitude,a.longitude).distanceTo(L.latLng(biasLat,biasLon))-L.latLng(b.latitude,b.longitude).distanceTo(L.latLng(biasLat,biasLon)))[0];
+        return{name:mainName||q,lat:Number(best.latitude),lon:Number(best.longitude)};
+      }
+    }
+  }catch{}
+  return null;
+}
+
+async function resolveRouteInput(raw,onProgress){
+  const txt=raw.trim();if(!txt)throw new Error('Vnesi poln Google Maps link, imena krajev po vrsticah ali koordinate.');
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(txt))throw new Error('To je skrajšan link — klikni gumb "🔎 Razširi kratek link na CheckShortURL ↗" spodaj, nato dobljeni dolgi naslov prilepi v polje 1.');
+  if(/(?:google\.[^/]+\/maps|maps\.google\.[^/]+)/i.test(txt))return{stops:await parseGoogleMapsUrl(txt,onProgress),sourceUrl:txt};
+
+  const rawLines=txt.includes('\n')?txt.split(/\n+/):txt.split(/\s*(?:->|→)\s*/);
+  const lines=rawLines.map(l=>l.trim().replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(Boolean);
+  if(lines.length<2)throw new Error('Vnesi vsaj 2 točki (vsak kraj/prelaz v svojo vrstico ali poln Google Maps link).');
+
+  const out=[],cache=new Map();
+  let biasLat=46.25,biasLon=13.50;
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i],p=line.split(/[;,]/).map(s=>s.trim());
+    let matchedCoords=false;
+    if(p.length>=3){
+      const lat=parseFloat(p[p.length-2]),lon=parseFloat(p[p.length-1]);
+      if(!isNaN(lat)&&!isNaN(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180){
+        out.push({name:p.slice(0,p.length-2).join(', ')||`Točka ${i+1}`,lat,lon});
+        biasLat=lat;biasLon=lon;matchedCoords=true;
+      }
+    }else if(p.length===2){
+      const lat=parseFloat(p[0]),lon=parseFloat(p[1]);
+      if(!isNaN(lat)&&!isNaN(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180){
+        out.push({name:`Točka ${i+1}`,lat,lon});
+        biasLat=lat;biasLon=lon;matchedCoords=true;
+      }
+    }
+    if(!matchedCoords){
+      const key=line.toLowerCase();
+      if(cache.has(key)){
+        const c=cache.get(key);out.push({...c});biasLat=c.lat;biasLon=c.lon;
+      }else{
+        if(onProgress)onProgress(`⏳ Iščem točko ${i+1}/${lines.length}: "${line}" …`);
+        const res=await geocodePlaceName(line,biasLat,biasLon);
+        if(!res)throw new Error(`Kraja "${line}" ni bilo mogoče najti. Poskusi dopisati državo (npr. "${line}, Italija") ali preveri črkovanje.`);
+        cache.set(key,res);out.push({...res});biasLat=res.lat;biasLon=res.lon;
+      }
+    }
+  }
+  return{stops:out,sourceUrl:null};
+}
+
+function parseGpxText(xmlText){
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  let pts=[...doc.querySelectorAll('rtept')];if(pts.length<2)pts=[...doc.querySelectorAll('wpt')];if(pts.length<2)pts=[...doc.querySelectorAll('trkpt')];
+  if(pts.length<2)throw new Error('GPX datoteka ne vsebuje vsaj 2 točk.');
+  const step=Math.max(1,Math.floor(pts.length/14)),out=[];
+  for(let i=0;i<pts.length;i+=step){const p=pts[i],lat=parseFloat(p.getAttribute('lat')),lon=parseFloat(p.getAttribute('lon'));if(!isNaN(lat)&&!isNaN(lon))out.push({name:p.querySelector('name')?.textContent?.trim()||`Točka ${out.length+1}`,lat,lon})}
+  const last=pts[pts.length-1],lLat=parseFloat(last.getAttribute('lat')),lLon=parseFloat(last.getAttribute('lon'));
+  if(out.length&&Math.hypot(out[out.length-1].lat-lLat,out[out.length-1].lon-lLon)>0.002)out.push({name:last.querySelector('name')?.textContent?.trim()||'Zaključek',lat:lLat,lon:lLon});
+  return out;
+}
+function exportCurrentGpx(){
+  closeExportMenu();
+  const cur=getCurrentRoute(),trackPts=(routeCoords.length>=2?routeCoords.map(c=>`      <trkpt lat="${c[1].toFixed(6)}" lon="${c[0].toFixed(6)}"></trkpt>`):stops.map(s=>`      <trkpt lat="${s.lat.toFixed(6)}" lon="${s.lon.toFixed(6)}"></trkpt>`)).join('\n');
+  const wpts=stops.map((s,i)=>`  <wpt lat="${s.lat.toFixed(6)}" lon="${s.lon.toFixed(6)}"><name>${esc(`${i+1}. ${s.name}`)}</name></wpt>`).join('\n'),rtepts=stops.map((s,i)=>`    <rtept lat="${s.lat.toFixed(6)}" lon="${s.lon.toFixed(6)}"><name>${esc(`${i+1}. ${s.name}`)}</name></rtept>`).join('\n');
+  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideCheck v${APP_VERSION}" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${esc(cur.name)}</name></metadata>\n${wpts}\n  <rte>\n    <name>${esc(cur.name)}</name>\n${rtepts}\n  </rte>\n  <trk>\n    <name>${esc(cur.name)}</name>\n    <trkseg>\n${trackPts}\n    </trkseg>\n  </trk>\n</gpx>`;
+  const blob=new Blob([gpx],{type:'application/gpx+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${cur.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'trasa'}.gpx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function clearMap(){stopMarkers.forEach(m=>map.removeLayer(m));stopMarkers=[];roadMarkers.forEach(m=>map.removeLayer(m));roadMarkers=[];fuelMarkers.forEach(m=>map.removeLayer(m));fuelMarkers=[];if(highlightMarker){map.removeLayer(highlightMarker);highlightMarker=null}if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}}
+function showPulseAt(lat,lon){if(highlightMarker)map.removeLayer(highlightMarker);highlightMarker=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="pulse-marker"></div>',iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,zIndexOffset:900}).addTo(map)}
+function drawPoints(){
+  stops.forEach((p,i)=>{const icon=L.divIcon({className:'',html:`<div style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#141b24;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:900;font-size:11.5px;box-shadow:0 2px 6px rgba(0,0,0,.7)">${i+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]});stopMarkers.push(L.marker([p.lat,p.lon],{icon}).bindPopup(`<b>${i+1}. ${esc(p.name)}</b>`).addTo(map))});
+  map.fitBounds(L.latLngBounds(stops.map(p=>[p.lat,p.lon])),{padding:[30,30]});
+}
+window.focusPointOnMap=function(lat,lon,title,sub){scrollToMapPanel();setTimeout(()=>{map.flyTo([lat,lon],13,{duration:.6});showPulseAt(lat,lon);L.popup().setLatLng([lat,lon]).setContent(`<b>${esc(title)}</b>${sub?`<br><span style="font-size:12px">${esc(sub)}</span>`:''}`).openOn(map)},120)};
+window.focusStop=function(idx){const p=stops[idx],m=stopMarkers[idx];if(!p)return;scrollToMapPanel();setTimeout(()=>{map.flyTo([p.lat,p.lon],12,{duration:.6});showPulseAt(p.lat,p.lon);if(m)setTimeout(()=>m.openPopup(),320)},120)};
+window.focusRoad=function(id){const it=currentRoadItems.find(x=>x.id===id);if(!it)return;scrollToMapPanel();setTimeout(()=>{map.flyTo([it.lat,it.lon],13,{duration:.6});showPulseAt(it.lat,it.lon);if(it.marker)setTimeout(()=>it.marker.openPopup(),320)},120)};
+window.focusCategory=function(cat){
+  if(cat==='stops'){const i=(cycleIndexByCat.stops??-1)+1;cycleIndexByCat.stops=i>=stops.length?0:i;focusStop(cycleIndexByCat.stops);return}
+  const m=currentRoadItems.filter(x=>x.cat===cat);if(!m.length)return;const i=(cycleIndexByCat[cat]??-1)+1;cycleIndexByCat[cat]=i>=m.length?0:i;focusRoad(m[cycleIndexByCat[cat]].id);
+};
+
+async function queryOsmSmart(postpassSql,overpassQ){
+  const ctrlP=new AbortController(),tP=setTimeout(()=>ctrlP.abort(),11000);
+  try{
+    const r=await fetch(`https://postpass.geofabrik.de/api/interpreter?data=${encodeURIComponent(postpassSql)}`,{signal:ctrlP.signal});clearTimeout(tP);
+    if(r.ok){const geo=await r.json();if(geo&&Array.isArray(geo.features))return{ok:true,items:geo.features.map(f=>{const c=f.geometry?.coordinates;return{lat:c?.[1],lon:c?.[0],tags:f.properties?.tags||{},id:f.properties?.osm_id||Math.random(),type:f.properties?.osm_type||'node'}}).filter(x=>x.lat!=null&&x.lon!=null)}}
+  }catch{clearTimeout(tP)}
+  let lastErr='';
+  for(const ep of OVERPASS_ENDPOINTS){
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),11000);
+    try{
+      const r=await fetch(`${ep}?data=${encodeURIComponent(overpassQ)}`,{signal:ctrl.signal});clearTimeout(t);
+      if(!r.ok){lastErr=`HTTP ${r.status}`;continue}
+      const data=await r.json();
+      if(data&&Array.isArray(data.elements))return{ok:true,items:data.elements.map(el=>({lat:el.lat??el.center?.lat,lon:el.lon??el.center?.lon,tags:el.tags||{},id:el.id,type:el.type})).filter(x=>x.lat!=null&&x.lon!=null)};
+    }catch(e){clearTimeout(t);lastErr=e.name==='AbortError'?'Časovna omejitev':'Blokada/povezava'}
+  }
+  return{ok:false,items:[],err:lastErr};
+}
+
+function toggleDarkMap(){darkMapOn=!darkMapOn;$('map').classList.toggle('map-dark',darkMapOn);const btn=$('toggle-dark-map-btn');btn.classList.toggle('active-dark',darkMapOn);btn.textContent=darkMapOn?'☀️ Svetli zemljevid':'🌑 Temni zemljevid'}
+
+function stopRadarAnim(){if(radarTimer){clearInterval(radarTimer);radarTimer=null}$('radar-play-btn').textContent='▶ Predvajaj'}
+function buildForecastFrames(){
+  forecastFrames=[];if(!gridRaw?.length)return false;
+  const times=gridRaw[0].hourly.time.map(t=>new Date(t).getTime()),date=$('date').value,time=$('departure').value;if(!date||!time)return false;
+  const depTs=localDateTime(date,time).getTime(),minT=times[0],maxT=times[times.length-1];
+  if(depTs<minT-1800000||depTs+6*3600000>maxT+1800000)return false;
+  for(let off=0;off<=360;off+=30){
+    const ts=depTs+off*60000;let i0=0;for(let k=0;k<times.length-1;k++){if(times[k]<=ts)i0=k;else break}
+    const i1=Math.min(times.length-1,i0+1),span=Math.max(1,times[i1]-times[i0]);
+    forecastFrames.push({ts,off,i0,i1,w:Math.max(0,Math.min(1,(ts-times[i0])/span))});
+  }
+  return forecastFrames.length>0;
+}
+function showForecastFrame(idx){
+  if(!forecastFrames.length||!gridRaw)return;const fr=forecastFrames[idx];$('radar-slider').value=idx;
+  const clk=new Date(fr.ts).toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'}),offH=fr.off===0?'odh.':`+${(fr.off/60).toFixed(fr.off%60?1:0).replace('.',',')}h`;
+  $('radar-time').textContent=`${clk} (${offH})`;
+  const vals=key=>gridRaw.map(cell=>{const a=cell.hourly[key]?.[fr.i0]??0,b=cell.hourly[key]?.[fr.i1]??a;return a+(b-a)*fr.w});
+  const gRain=vals('precipitation'),gProb=vals('precipitation_probability'),gCloud=vals('cloud_cover'),gTemp=vals('temperature_2m');
+  const W=RADAR_CANVAS.width,H=RADAR_CANVAS.height,ctx=RADAR_CANVAS.getContext('2d'),img=ctx.createImageData(W,H),d=img.data;
+  const bilerp=(arr,gx,gy)=>{const c0=Math.floor(gx),c1=Math.min(GRID_N-1,c0+1),tx=gx-c0,r0=Math.floor(gy),r1=Math.min(GRID_N-1,r0+1),ty=gy-r0;return(1-ty)*((1-tx)*arr[r0*GRID_N+c0]+tx*arr[r0*GRID_N+c1])+ty*((1-tx)*arr[r1*GRID_N+c0]+tx*arr[r1*GRID_N+c1])};
+  for(let py=0;py<H;py++){const gy=(py/(H-1))*(GRID_N-1);for(let px=0;px<W;px++){
+    const gx=(px/(W-1))*(GRID_N-1),p=(py*W+px)*4,mm=bilerp(gRain,gx,gy),prob=bilerp(gProb,gx,gy),cld=bilerp(gCloud,gx,gy),tmp=bilerp(gTemp,gx,gy);let r=0,g=0,b=0,a=0;
+    if(mm>=0.05||prob>=40){if(tmp<=1){r=6;g=182;b=212;a=Math.min(220,120+mm*55+prob*.7)}else if(mm>=2.2){r=219;g=39;b=119;a=225}else if(mm>=0.8){r=124;g=58;b=237;a=210}else{r=2;g=132;b=199;a=Math.min(200,115+mm*90+prob*.75)}}
+    else if(cld>=35){r=51;g=65;b=85;a=Math.round(((cld-35)/65)*135)}
+    d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=a;
+  }}
+  ctx.putImageData(img,0,0);const url=RADAR_CANVAS.toDataURL();if(forecastOverlay)forecastOverlay.setUrl(url);else forecastOverlay=L.imageOverlay(url,gridBounds,{opacity:.82,interactive:false,zIndex:300}).addTo(map);
+}
+async function refreshForecastOverlay(forceFetch=false){
+  if(!radarOn)return;$('radar-msg').textContent='Osvežujem napovedni radar (+6h) …';
+  if(forceFetch||!gridRaw||gridRouteId!==activeRouteId){
+    const latsAll=stops.map(s=>s.lat),lonsAll=stops.map(s=>s.lon),minLat=Math.min(...latsAll)-.50,maxLat=Math.max(...latsAll)+.50,minLon=Math.min(...lonsAll)-.80,maxLon=Math.max(...lonsAll)+.80;
+    gridBounds=[[minLat,minLon],[maxLat,maxLon]];const glats=[],glons=[];
+    for(let r=0;r<GRID_N;r++){const lat=maxLat-(r/(GRID_N-1))*(maxLat-minLat);for(let c=0;c<GRID_N;c++){glats.push(lat.toFixed(3));glons.push((minLon+(c/(GRID_N-1))*(maxLon-minLon)).toFixed(3))}}
+    try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${glats.join(',')}&longitude=${glons.join(',')}&hourly=precipitation,precipitation_probability,cloud_cover,temperature_2m&forecast_days=16&timezone=auto`);if(!r.ok)throw new Error(r.status);gridRaw=await r.json();gridRouteId=activeRouteId}
+    catch{$('radar-msg').textContent='Napovedni radar trenutno ni dosegljiv.';return}
+  }
+  if(!buildForecastFrames()){if(forecastOverlay){map.removeLayer(forecastOverlay);forecastOverlay=null}$('radar-time').textContent='—';$('radar-msg').textContent='Izbrani datum je izven 16-dnevne napovedi.';return}
+  $('radar-slider').max=forecastFrames.length-1;showForecastFrame(0);
+  $('radar-msg').textContent=`Od odhoda (${new Date(forecastFrames[0].ts).toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})} → ${new Date(forecastFrames[forecastFrames.length-1].ts).toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})} · ICON/ECMWF)`;
+}
+function toggleRadarLayer(){
+  radarOn=!radarOn;const btn=$('toggle-radar-btn'),bar=$('radar-bar');$('map').classList.toggle('map-radar-dim',radarOn);
+  if(!radarOn){stopRadarAnim();if(forecastOverlay){map.removeLayer(forecastOverlay);forecastOverlay=null}btn.classList.remove('active-radar');bar.classList.remove('open');return}
+  btn.classList.add('active-radar');bar.classList.add('open');refreshForecastOverlay(true);
+}
+
+function evalFuelStatus(tags,etaDate){
+  const oh=(tags.opening_hours||'').trim(),selfSrv=tags['self_service']==='yes'||tags['fuel:self_service']==='yes'||tags['automated']==='yes';
+  if(oh==='24/7'||oh==='00:00-24:00')return{badge:'🟢 Odprto 24/7',note:selfSrv?'Samopostrežba 24h':'Neprekinjeno odprto'};
+  if(oh&&etaDate){
+    const m=oh.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+    if(m){const o=Number(m[1])*60+Number(m[2]),c=Number(m[3])*60+Number(m[4]),a=etaDate.getHours()*60+etaDate.getMinutes(),ok=a>=o&&a<=c;return{badge:ok?`🟢 Predvidoma odprto (${oh})`:`🔴 Postaja morda zaprta (${oh})`,note:selfSrv?'Ima samopostrežni avtomat (Self)':'Delovni čas iz OSM'}}
+    return{badge:`🕒 Urnik: ${oh}`,note:selfSrv?'Samopostrežni avtomat':'Podatek iz OSM'};
+  }
+  return{badge:selfSrv?'🟡 Samopostrežba (urnik ni vpisan)':'🕒 Delovni čas ni vpisan v OSM',note:'V IT ima večina črpalk 24h avtomat (Self)'};
+}
+function fuelCountryInfo(lat,lon){
+  const inSlo=(lon>=13.63&&lat>=45.42&&lat<=46.87&&!(lat>46.52&&lon<13.7)),inAt=!inSlo&&lat>=46.52&&lon>=9.55&&lon<=17.2;
+  if(inSlo)return{country:'SLO',range:'~1,65–1,85 €/L',link:'https://goriva.si/',linkLabel:'Goriva.si ↗'};
+  if(inAt)return{country:'AT',range:'~1,65–1,88 €/L',link:'https://www.oeamtc.at/spritapp/',linkLabel:'ÖAMTC cene ↗'};
+  return{country:'IT',range:'~1,90–2,12 €/L (Self/Servito)',link:'https://carburanti.mise.gov.it/ospzSearch/zona',linkLabel:'Osservaprezzi MIMIT ↗'};
+}
+function plotFuelMarkers(stations){
+  fuelMarkers.forEach(m=>map.removeLayer(m));fuelMarkers=[];
+  stations.forEach(st=>{
+    const etaStr=estimateEtaAt(st.lat,st.lon);let etaDate=null;if(etaStr&&departureDate){const[hh,mm]=etaStr.split(':').map(Number);etaDate=new Date(departureDate);etaDate.setHours(hh,mm,0,0)}
+    const status=evalFuelStatus(st.tags,etaDate),has98=st.tags['fuel:octane_98']==='yes'||st.tags['fuel:octane_100']==='yes',cInfo=fuelCountryInfo(st.lat,st.lon);
+    const icon=L.divIcon({className:'',html:'<div style="background:#16a34a;color:#fff;border:2px solid #fff;border-radius:50%;width:27px;height:27px;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 7px rgba(0,0,0,.75)">⛽</div>',iconSize:[27,27],iconAnchor:[13,13]});
+    const html=`<div style="min-width:210px;line-height:1.45"><b>⛽ ${esc(st.title)}</b>${etaStr?` · 🕒 ob ${etaStr}`:''}<br><div style="margin-top:4px">${esc(status.badge)}</div><div style="font-size:11.5px;color:#475569">${esc(status.note)}</div><div style="margin-top:4px;font-size:12px">${has98?'<span style="color:#4ade80;font-weight:700">⛽ 98/100 okt: Potrjeno v OSM</span>':'<span>⛽ 98/100 okt: Ni označeno v OSM</span>'}</div><div style="font-size:11.5px;margin-top:3px">💶 98 okt (${cInfo.country}): okvirno ${cInfo.range}</div><div style="margin-top:5px"><a href="${cInfo.link}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700;text-decoration:none">${cInfo.linkLabel}</a></div></div>`;
+    fuelMarkers.push(L.marker([st.lat,st.lon],{icon,zIndexOffset:420}).bindPopup(html).addTo(map));
+  });
+}
+async function toggleFuelLayer(){
+  fuelVisible=!fuelVisible;const btn=$('toggle-fuel-btn');
+  if(!fuelVisible){btn.classList.remove('active-fuel');btn.textContent='⛽ Bencinske črpalke';fuelMarkers.forEach(m=>map.removeLayer(m));fuelMarkers=[];return}
+  btn.classList.add('active-fuel');
+  if(cachedFuelStations&&fuelRouteId===activeRouteId){plotFuelMarkers(cachedFuelStations);btn.textContent=`⛽ Bencinske črpalke (${cachedFuelStations.length})`;return}
+  btn.textContent='⛽ Iščem črpalke …';
+  const lats=stops.map(s=>s.lat),lons=stops.map(s=>s.lon),s=Math.min(...lats)-.04,n=Math.max(...lats)+.04,w=Math.min(...lons)-.04,e=Math.max(...lons)+.04;
+  const sql=`SELECT osm_id, osm_type, tags, ST_Centroid(geom) AS geom FROM postpass_pointpolygon WHERE geom && ST_MakeEnvelope(${w.toFixed(4)},${s.toFixed(4)},${e.toFixed(4)},${n.toFixed(4)},4326) AND tags @> '{"amenity":"fuel"}' LIMIT 400`;
+  const opQ=`[out:json][timeout:18];(node["amenity"="fuel"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});way["amenity"="fuel"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}););out center 350;`;
+  const res=await queryOsmSmart(sql,opQ);
+  if(!res.ok){btn.textContent=`⛽ Črpalke (${res.err||'OSM nedosegljiv'})`;return}
+  const seen=new Set(),list=[];
+  for(const el of res.items){if(distanceToRouteMeters(el.lat,el.lon)>950)continue;const key=`${el.lat.toFixed(3)}-${el.lon.toFixed(3)}`;if(seen.has(key))continue;seen.add(key);list.push({id:el.id,lat:el.lat,lon:el.lon,title:[el.tags.brand,el.tags.name].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ')||'Bencinska črpalka',tags:el.tags})}
+  cachedFuelStations=list;fuelRouteId=activeRouteId;if(fuelVisible){plotFuelMarkers(list);btn.textContent=`⛽ Bencinske črpalke (${list.length})`}
+}
+
+async function loadRouteCameras(mySeq){
+  const mid=stops[Math.floor(stops.length/2)],cams=[],seenPos=[];
+  const isNearExisting=(lat,lon,minM=2200)=>seenPos.some(p=>L.latLng(lat,lon).distanceTo(L.latLng(p.lat,p.lon))<minM);
+  const addCam=(c,minM=2200)=>{
+    if(isNearExisting(c.lat,c.lon,minM))return false;
+    seenPos.push({lat:c.lat,lon:c.lon});
+    cams.push({...c,eta:estimateEtaAt(c.lat,c.lon)});
+    return true;
+  };
+  WUC_CAMS.forEach(c=>{if(distanceToRouteMeters(c.lat,c.lon)<=14000)addCam(c,1800)});
+  ALT_CAMS.forEach(c=>{if(distanceToRouteMeters(c.lat,c.lon)<=14000)addCam(c,2400)});
+  try{
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),6500);
+    const r=await fetch(`https://tourism.api.opendatahub.com/v1/WebcamInfo?pagesize=60&latitude=${mid.lat.toFixed(4)}&longitude=${mid.lon.toFixed(4)}&radius=55000`,{signal:ctrl.signal});clearTimeout(t);
+    if(r.ok&&mySeq===reqSeq){
+      const d=await r.json(),items=d.Items||d||[];
+      for(const it of items){
+        const g=it.GpsInfo?.[0],lat=g?.Latitude??it.Latitude,lon=g?.Longitude??it.Longitude;if(lat==null||lon==null)continue;const dist=distanceToRouteMeters(lat,lon);if(dist>4500)continue;
+        const title=it.Shortname||it.Detail?.en?.Title||it.Detail?.it?.Title||'Kamera Alto Adige';
+        const img=it.ImageGallery?.[0]?.ImageUrl||null,url=it.Webcamurl||it.Source||img||'https://www.stol.it/wetter/webcams';
+        addCam({id:`odh-${it.Id||Math.random()}`,name:title,area:`${(dist/1000).toFixed(1)} km od trase`,lat,lon,img,url,src:'Open Data Hub'},2600);
+        if(cams.length>=20)break;
+      }
+    }
+  }catch{}
+  if(mySeq!==reqSeq)return;
+  cams.sort((a,b)=>(a.src==='WhatsUpCams'?0:1)-(b.src==='WhatsUpCams'?0:1));
+  currentCams=cams;renderCameras(cams);
+}
+function renderCameras(cams){
+  $('cam-count-badge').textContent=`(${cams.length} kamer ob trasi)`;
+  if(!cams.length){$('cam-grid').innerHTML='<p class="muted">Ob tej trasi ni najdenih kamer. Preveri <a href="https://www.whatsupcams.com/" target="_blank" rel="noopener" style="color:#7dd3fc">WhatsUpCams ↗</a> ali <a href="https://www.promet.si/sl/kamere" target="_blank" rel="noopener" style="color:#7dd3fc">Promet.si ↗</a>.</p>';return}
+  $('cam-grid').innerHTML=cams.map(c=>{
+    const imgSrc=c.img||c.fallbackImg||null,fbAttr=(c.img&&c.fallbackImg)?` data-fb="${esc(c.fallbackImg)}"`:'';
+    const media=imgSrc?`<img class="cam-thumb" src="${esc(imgSrc)}"${fbAttr} data-src="${esc(c.src)}" alt="${esc(c.name)}" loading="lazy" onerror="camImgFallback(this)">`:`<div class="cam-placeholder">📷 Kamera v živo · ${esc(c.src)}</div>`;
+    return `<div class="cam-card">${media}<div class="cam-body"><div class="cam-title"><span>${esc(c.name)}</span>${c.eta?`<span class="road-eta">🕒 ${c.eta}</span>`:''}</div><div class="cam-meta">${esc(c.area)} · Vir: ${esc(c.src)}</div><div class="cam-actions"><button type="button" class="cam-btn" onclick="focusPointOnMap(${c.lat},${c.lon},'📷 ${esc(c.name)}','${esc(c.area)}${c.eta?` · 🕒 ${c.eta}`:''}')">📍 Na zemljevidu</button><a class="cam-btn primary-cam" href="${esc(c.url)}" target="_blank" rel="noopener">🎥 Odpri sliko ↗</a></div></div></div>`;
+  }).join('');
+}
+
+function mapStopsToRouteIndices(){
+  stopRouteIdx=[0];if(routeCoords.length<2){stopRouteIdx=stops.map((_,i)=>i);return}
+  for(let i=1;i<stops.length-1;i++){const pt=L.latLng(stops[i].lat,stops[i].lon);let prev=stopRouteIdx[i-1],bestIdx=prev,bestD=Infinity;for(let k=prev;k<routeCoords.length;k++){const d=pt.distanceTo(L.latLng(routeCoords[k][1],routeCoords[k][0]));if(d<bestD){bestD=d;bestIdx=k}if(bestD<1800&&d>bestD+1800)break}stopRouteIdx.push(bestIdx)}
+  stopRouteIdx.push(routeCoords.length-1);
+}
+function estimateEtaAt(lat,lon){
+  if(!departureDate||!arrivalSec.length||routeCoords.length<2)return null;const pt=L.latLng(lat,lon);let bestIdx=0,bestD=Infinity;const step=Math.max(1,Math.floor(routeCoords.length/260));
+  for(let i=0;i<routeCoords.length;i+=step){const d=pt.distanceTo(L.latLng(routeCoords[i][1],routeCoords[i][0]));if(d<bestD){bestD=d;bestIdx=i}}
+  for(let k=0;k<stopRouteIdx.length-1;k++){const a=stopRouteIdx[k],b=stopRouteIdx[k+1];if(bestIdx>=a&&bestIdx<=b)return fmtClock(departureDate,departureSec[k]+((bestIdx-a)/Math.max(1,b-a))*(arrivalSec[k+1]-departureSec[k]))}
+  return fmtClock(departureDate,arrivalSec[arrivalSec.length-1]);
+}
+function distanceToRouteMeters(lat,lon){
+  const pt=L.latLng(lat,lon);let min=Infinity;
+  if(routeCoords.length>1){const step=Math.max(1,Math.floor(routeCoords.length/150));for(let i=0;i<routeCoords.length;i+=step){const d=pt.distanceTo(L.latLng(routeCoords[i][1],routeCoords[i][0]));if(d<min)min=d}return min}
+  stops.forEach(s=>{const d=pt.distanceTo(L.latLng(s.lat,s.lon));if(d<min)min=d});return min;
+}
+function detectAlpineTolls(){
+  const pts=routeCoords.length>=2?routeCoords:stops.map(s=>[s.lon,s.lat]),detected=[];
+  ALPINE_TOLLS.forEach(poi=>{
+    const ll=L.latLng(poi.lat,poi.lon);let inside=false,passes=0;const step=Math.max(1,Math.floor(pts.length/1200));
+    for(let i=0;i<pts.length;i+=step){const d=ll.distanceTo(L.latLng(pts[i][1],pts[i][0]));if(d<=poi.radius){if(!inside){passes++;inside=true}}else if(d>poi.radius+1200)inside=false}
+    if(passes>0){let cost=poi.price,label=poi.name;if(poi.id==='timmelsjoch'&&passes>=2&&poi.roundTrip){cost=poi.roundTrip;label+=' (povratna)'}else if(poi.perPass&&passes>1){cost=poi.price*passes;label+=` (${passes}× prehod)`}else if(!poi.perPass)label+=' (dnevna karta)';detected.push({label,cost,type:poi.type,id:poi.id})}
+  });
+  return detected;
+}
+function formatTollSummary(){
+  const direct=[],vin=[];if(tollInfo.itEur>0)direct.push(`IT AC ~${fmtEur(tollInfo.itEur)} (${Math.round(tollInfo.tollKm)} km)`);
+  tollInfo.items.forEach(it=>direct.push(`${it.label}: ${fmtEur(it.cost)}`));
+  if(tollInfo.atVignette)vin.push('AT vinjeta 3,80 €/dan (10d: 5,10 €)');if(tollInfo.sloVignette)vin.push('SLO e-vinjeta 8,00 €/7d');if(tollInfo.chVignette)vin.push('CH vinjeta ~44,50 €/leto');
+  const tot=tollInfo.totalDirectEur;let shortText='0,00 € (brez cestnine)';
+  if(tot>0&&vin.length)shortText=`~${fmtEur(tot)} + ${vin.map(v=>v.split(' ')[0]+' vinjeta').join(', ')}`;
+  else if(tot>0){shortText=`~${fmtEur(tot)}`;if(tollInfo.itEur>0&&!tollInfo.items.length)shortText+=` (${Math.round(tollInfo.tollKm)} km IT AC)`}
+  else if(vin.length)shortText=vin.join(' + ');
+  const all=[...direct,...vin];
+  return{shortText,free:tot===0&&!vin.length,detailsHtml:all.length?`💶 <b>Razčlenitev cestnin (motor):</b> ${all.map(esc).join(' · ')}`:''};
+}
+
+function computeSchedule(){
+  const speed=Number($('speed').value),acSpeed=Number($('ac-speed').value),otherScale=baseOtherAvg>0?baseOtherAvg/speed:1,breaks=getRouteBreaks();
+  arrivalSec=[0];departureSec=[0];let totalDrive=0,totalBreak=0;
+  for(let i=1;i<stops.length;i++){const l=baseLegs[i-1]||{hwKm:0,otKm:0,otSec:0},leg=(l.hwKm/acSpeed)*3600+l.otSec*otherScale;totalDrive+=leg;const arr=departureSec[i-1]+leg,brk=(i<stops.length-1)?(breaks[i]||0)*60:0;totalBreak+=brk;arrivalSec.push(arr);departureSec.push(arr+brk)}
+  departureDate=localDateTime($('date').value,$('departure').value);
+  const acPart=totalHwKm>=1?` (AC ${Math.round(totalHwKm)} km · ostalo ${Math.round(totalOtKm)} km)`:'',toll=formatTollSummary();
+  $('trip-summary').innerHTML=`<span>🛣️ <b>${Math.round(routeKm)} km</b>${acPart}</span> · <span>🏍️ Vožnja: <b>${fmtDur(totalDrive)}</b></span> · <span>☕ Postanki: <b>${fmtDur(totalBreak)}</b></span> · <span>💶 Cestnina: <b>${toll.shortText}</b></span> · <span>🏁 Cilj ob: <b>${fmtClock(departureDate,arrivalSec[arrivalSec.length-1])}</b></span>`;
+  const tb=$('toll-breakdown');if(toll.detailsHtml){tb.style.display='block';tb.innerHTML=toll.detailsHtml}else tb.style.display='none';
+  renderStops(breaks);updateControlsMini();renderWaypointsPanel(lastWeatherSamples);
+}
+function stopRowHtml(p,i,breaks){
+  const opts=[0,15,30,45,60],arr=fmtClock(departureDate,arrivalSec[i]),dep=fmtClock(departureDate,departureSec[i]),mid=i>0&&i<stops.length-1,brk=breaks[i]||0;
+  const ctrl=mid?`<select class="break-sel ${brk>0?'has-break':''}" onclick="event.stopPropagation()" onchange="setStopBreak(${i},this.value)">${opts.map(m=>`<option value="${m}" ${brk===m?'selected':''}>${m===0?'☕ Brez pavze':`☕ +${m} min`}</option>`).join('')}</select>`:`<span style="font-size:11px;color:var(--muted)">${i===0?'Start':'Cilj'}</span>`;
+  return `<div class="stop" onclick="focusStop(${i})"><span class="num">${i+1}</span><div>${esc(p.name)}<small>${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</small></div>${ctrl}<div class="eta">${brk>0?`${arr}<small>odhod ${dep}</small>`:arr}</div></div>`;
+}
+function renderStops(breaks){
+  const midCount=Math.max(0,stops.length-2),hasBreaks=breaks.some((b,i)=>i>0&&i<stops.length-1&&b>0),activeBreaksCnt=breaks.filter((b,i)=>i>0&&i<stops.length-1&&b>0).length;
+  const showFull=stopsExpanded||stops.length<=2,topBar=$('stops-top-bar'),botBar=$('stops-bottom-bar'),clrBtn=$('clear-breaks-btn'),colTopBtn=$('collapse-stops-top-btn'),el=$('stops');
+  clrBtn.style.display=hasBreaks?'inline-flex':'none';
+  colTopBtn.style.display=(stops.length>2&&stopsExpanded)?'inline-flex':'none';
+  topBar.style.display=(hasBreaks||(stops.length>2&&stopsExpanded))?'flex':'none';
+  botBar.style.display=(stops.length>2&&stopsExpanded)?'flex':'none';
+  if(showFull){
+    el.className='stops-grid';
+    el.innerHTML=stops.map((p,i)=>stopRowHtml(p,i,breaks)).join('');
+  }else{
+    el.className='stops-compact';
+    const lastIdx=stops.length-1;
+    const badge=activeBreaksCnt>0?`<span class="mid-badge">${activeBreaksCnt} ${activeBreaksCnt===1?'postanek':(activeBreaksCnt===2?'postanka':(activeBreaksCnt<=4?'postanki':'postankov'))}</span>`:'';
+    const midBtn=`<button type="button" class="stops-mid-btn" onclick="toggleStopsExpanded(true)"><span>☕ Dodaj postanke · ${midCount} vmesnih točk</span>${badge}<span>▾</span></button>`;
+    el.innerHTML=stopRowHtml(stops[0],0,breaks)+midBtn+stopRowHtml(stops[lastIdx],lastIdx,breaks);
+  }
+}
+window.toggleStopsExpanded=function(expand){
+  stopsExpanded=typeof expand==='boolean'?expand:!stopsExpanded;
+  if(arrivalSec.length)renderStops(getRouteBreaks());
+  if(!stopsExpanded){
+    requestAnimationFrame(()=>{
+      const el=$('panel-stops');
+      if(el)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-10),behavior:'smooth'});
+    });
+  }
+};
+window.setStopBreak=function(idx,val){const b=getRouteBreaks();b[idx]=Number(val)||0;savedBreaks[activeRouteId]=b;saveJson(LS_BREAKS_KEY,savedBreaks);recomputeFromCachedData()};
+function clearAllBreaks(){savedBreaks[activeRouteId]=stops.map(()=>0);saveJson(LS_BREAKS_KEY,savedBreaks);recomputeFromCachedData()}
+
+function weatherMeta(code,rainProb,mm){
+  const c=Number(code??0);if(c>=95)return{icon:'⛈️',cls:'wi-storm',rowCls:'is-storm',label:'Nevihta'};
+  if((c>=71&&c<=77)||c===85||c===86)return{icon:'❄️',cls:'wi-snow',rowCls:'is-snow',label:'Sneg / led'};
+  if((c>=51&&c<=67)||(c>=80&&c<=82)||rainProb>=40||mm>=0.2)return{icon:'🌧️',cls:'wi-rain',rowCls:'is-rain',label:'Dež / plohe'};
+  if(c===45||c===48)return{icon:'🌫️',cls:'wi-fog',rowCls:'',label:'Megla'};if(c===3)return{icon:'☁️',cls:'wi-cloud',rowCls:'',label:'Oblačno'};
+  if(c===1||c===2)return{icon:'⛅',cls:'wi-part',rowCls:'is-sun',label:'Delno oblačno'};return{icon:'☀️',cls:'wi-sun',rowCls:'is-sun',label:'Jasno'};
+}
+function getWeatherIndices(arr){
+  if(arr.length<=2)return arr.map((_,i)=>i);const same=Math.hypot(arr[0].lat-arr[arr.length-1].lat,arr[0].lon-arr[arr.length-1].lon)<0.01;
+  const s=same&&arr.length>3?1:0,e=same&&arr.length>3?arr.length-2:arr.length-1,idxs=[];for(let i=s;i<=e;i++)idxs.push(i);if(idxs.length<=13)return idxs;
+  const out=[],step=(idxs.length-1)/12;for(let k=0;k<13;k++)out.push(idxs[Math.round(k*step)]);return[...new Set(out)];
+}
+function getAllWeatherIndices(arr){
+  if(arr.length<=15)return arr.map((_,i)=>i);
+  const out=[0],step=(arr.length-1)/14;
+  for(let k=1;k<14;k++)out.push(Math.round(k*step));
+  out.push(arr.length-1);
+  return[...new Set(out)];
+}
+function evaluateWeatherSamples(samples){
+  let maxRain=0,sumRain=0,maxMm=0,sumMm=0,minTemp=Infinity,maxTemp=-Infinity,maxWind=0,sumCloud=0,worstPoint=samples[0],worstScore=-1,rainiest=samples[0],bestRain=-1,hasStormOrSnow=false,coldestName=samples[0].name,warmestName=samples[0].name;
+  samples.forEach(s=>{
+    const rain=s.rain??0,mm=s.mm??0,temp=s.temp??15,wind=s.wind??0,cloud=s.cloud??0,code=s.code??0;
+    if(rain>maxRain)maxRain=rain;if(rain+mm*25>bestRain){bestRain=rain+mm*25;rainiest=s}sumRain+=rain;if(mm>maxMm)maxMm=mm;sumMm+=mm;
+    if(temp<minTemp){minTemp=temp;coldestName=s.name}if(temp>maxTemp){maxTemp=temp;warmestName=s.name}if(wind>maxWind)maxWind=wind;sumCloud+=cloud;
+    let risk=rain*.45+mm*12+(temp<8?(8-temp)*3:0)+(wind>25?(wind-25)*.6:0);if(code>=95||(code>=71&&code<=77)||code===85||code===86){hasStormOrSnow=true;risk+=45}
+    if(risk>worstScore){worstScore=risk;worstPoint=s}
+  });
+  const avgRain=sumRain/samples.length,avgCloud=sumCloud/samples.length;
+  let pen=Math.min(55,Math.min(40,avgRain*.28+maxRain*.24)+Math.min(18,maxMm*7+sumMm*1.4));
+  if(minTemp<10)pen+=Math.min(25,(10-minTemp)*2.6);else if(maxTemp>33)pen+=Math.min(10,(maxTemp-33)*1.5);
+  if(maxWind>20)pen+=Math.min(15,(maxWind-20)*.55);pen+=(avgCloud/100)*10;
+  let baseScore=Math.round(Math.max(0,Math.min(100,100-pen)));if(hasStormOrSnow)baseScore=Math.min(baseScore,36);
+  return{baseScore,maxRain,maxMm,minTemp,maxTemp,maxWind,avgCloud,hasStormOrSnow,worstName:worstPoint.name,rainiestName:rainiest.name,coldestName,warmestName};
+}
+function adjustScoreForRoads(baseScore,roadItems){const cl=roadItems.filter(x=>x.cat==='closure').length,wk=roadItems.filter(x=>x.cat==='work').length;let s=baseScore;if(cl>0)s=Math.min(s,46);else if(wk>=2)s=Math.max(0,s-5);return s}
+function extractSamplesForDeparture(depDate,rawSet=cachedWeatherRaw){
+  if(!rawSet)return null;const sel=getWeatherIndices(stops),f0=new Date(rawSet[0].hourly.time[0]).getTime(),f1=new Date(rawSet[0].hourly.time[rawSet[0].hourly.time.length-1]).getTime(),la=depDate.getTime()+arrivalSec[sel[sel.length-1]]*1000;
+  if(depDate.getTime()<f0-3600000||la>f1+3600000)return null;
+  return sel.map((si,j)=>{
+    const d=rawSet[j],arr=new Date(depDate.getTime()+arrivalSec[si]*1000);let idx=0,best=Infinity;
+    d.hourly.time.forEach((t,k)=>{const diff=Math.abs(new Date(t).getTime()-arr.getTime());if(diff<best){best=diff;idx=k}});
+    const v=k=>d.hourly[k]?.[idx];
+    return{stopIdx:si,name:stops[si].name,arrival:arr,temp:v('temperature_2m'),rain:v('precipitation_probability'),cloud:v('cloud_cover'),wind:v('wind_speed_10m'),mm:v('precipitation'),code:v('weather_code')};
+  });
+}
+
+function updateSunArc(){
+  const durEl=$('sun-dur-txt'),riseEl=$('sun-rise'),setEl=$('sun-set'),noteEl=$('sun-note');setEl.classList.remove('dark-warn');noteEl.innerHTML='';
+  if(!cachedWeatherRaw?.length||!cachedWeatherRaw[0].daily){durEl.textContent='—';riseEl.textContent='—';setEl.textContent='—';return}
+  const midRaw=cachedWeatherRaw[Math.floor(cachedWeatherRaw.length/2)]||cachedWeatherRaw[0],dateStr=$('date').value,dIdx=(midRaw.daily?.time||[]).indexOf(dateStr);
+  if(dIdx<0){durEl.textContent='—';riseEl.textContent='—';setEl.textContent='—';return}
+  const sr=new Date(midRaw.daily.sunrise[dIdx]),ss=new Date(midRaw.daily.sunset[dIdx]);
+  durEl.textContent=fmtDur(Math.max(0,(ss.getTime()-sr.getTime())/1000));
+  riseEl.textContent=sr.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'});setEl.textContent=ss.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'});
+  if(departureDate&&arrivalSec.length){const fin=departureDate.getTime()+arrivalSec[arrivalSec.length-1]*1000;if(fin>ss.getTime()){setEl.classList.add('dark-warn');noteEl.innerHTML=noteHtml('🌙','Cilj po mraku')}else noteEl.innerHTML=noteHtml('☀️','Cilj podnevi')}
+}
+function updateTempArc(summary){
+  const box=$('temp-arc-box'),minEl=$('temp-min-val'),maxEl=$('temp-max-val'),noteEl=$('temp-note');
+  if(!summary){minEl.textContent='—';maxEl.textContent='—';noteEl.innerHTML='';box.title='Pričakovana najnižja in najvišja temperatura na trasi med vožnjo';return}
+  const tMin=Math.round(summary.minTemp),tMax=Math.round(summary.maxTemp);
+  minEl.textContent=`${tMin}°C`;maxEl.textContent=`${tMax}°C`;
+  minEl.style.color=tMin<=5?'#7dd3fc':(tMin<=12?'#bae6fd':'#86efac');maxEl.style.color=tMax>=27?'#fb923c':(tMax>=15?'#fbbf24':'#fde68a');
+  noteEl.innerHTML=tMin<4?noteHtml('🥶','Mrzlo na poti'):(tMin<10?noteHtml('🧥','Sveže na poti'):(tMax>=28?noteHtml('🔥','Toplo na poti'):noteHtml('😎','Ugodno')));
+  box.title=`Najhladneje: ${summary.coldestName} (${tMin} °C) · Najtopleje: ${summary.warmestName} (${tMax} °C)`;
+}
+function renderDepartureComparison(roadItems){
+  const box=$('dep-compare');if(!cachedWeatherRaw){box.style.display='none';return}
+  const date=$('date').value,cur=$('departure').value||'06:30',res=[];
+  const d1=shiftDateStr(date,1),d2=shiftDateStr(date,2);
+  const opts=[
+    {label:'06:00',time:'06:00',dayOffset:0,targetDate:date},
+    {label:'07:30',time:'07:30',dayOffset:0,targetDate:date},
+    {label:`1 dan + (${shortDayAbbr(d1)})`,time:cur,dayOffset:1,targetDate:d1},
+    {label:`2 dni + (${shortDayAbbr(d2)})`,time:cur,dayOffset:2,targetDate:d2}
+  ];
+  opts.forEach(o=>{
+    const s=extractSamplesForDeparture(localDateTime(o.targetDate,o.time));
+    if(s){
+      const rItems=o.dayOffset?deduplicateRoadItems([...cachedOsmRes.items,...buildSeasonalAndWeatherAlerts(o.targetDate,s)]):roadItems;
+      const hint=o.dayOffset?`${shortDayAbbr(o.targetDate)} ${fmtDateSl(o.targetDate)} ob ${o.time}`:`Odhod ob ${o.time}`;
+      res.push({...o,hint,score:adjustScoreForRoads(evaluateWeatherSamples(s).baseScore,rItems)});
+    }
+  });
+  if(!res.length){box.style.display='none';return}
+  const maxS=Math.max(...res.map(r=>r.score)),spread=res.some(r=>r.score<maxS);box.style.display='flex';
+  box.innerHTML='<span>🕒 <b>Kdaj štartati?</b></span>'+res.map(r=>{
+    const col=r.score>=75?'#4ade80':(r.score>=50?'#fbbf24':'#f87171'),best=r.score===maxS&&maxS>=50&&(spread||maxS>=75),poor=r.score<50,isAct=r.dayOffset===0&&r.time===cur;
+    return `<button type="button" class="dep-btn ${best?'best':(poor?'poor':'')} ${isAct?'active':''}" onclick="pickDeparture('${r.time}',${r.dayOffset})" title="${esc(r.hint)}"><span>${esc(r.label)}</span><span class="dep-score" style="color:${col}">${r.score}%</span>${best?'⭐':''}</button>`;
+  }).join('');
+}
+window.pickDeparture=function(t,dayOffset=0){
+  if(dayOffset)$('date').value=shiftDateStr($('date').value,dayOffset);
+  else $('departure').value=t;
+  recomputeFromCachedData();
+};
+
+function renderModelCompareBar(){
+  $('model-compare').innerHTML='<span>🛰️ <b>Model (%):</b></span>'+WEATHER_MODELS.map(m=>{const cached=modelScoresCache[m.id],isAct=previewModelId===m.id;return `<button type="button" class="mod-btn ${isAct?'active':''}" onclick="selectWeatherModel('${m.id}')" title="Primerjaj moto oceno z modelom ${esc(m.label)}">${esc(m.short)}${cached!=null?` (${cached}%)`:''}</button>`}).join('');
+}
+window.resetToDefaultModel=function(){if(previewModelId==='best_match'||!primarySummary)return;previewModelId='best_match';applyGaugeScoreOnly(adjustScoreForRoads(primarySummary.baseScore,currentRoadItems),null);renderModelCompareBar()};
+window.selectWeatherModel=async function(modelId){
+  if(modelId==='best_match'){resetToDefaultModel();return}if(!primarySummary)return;
+  previewModelId=modelId;const mod=WEATHER_MODELS.find(x=>x.id===modelId),badge=$('model-active-badge');
+  if(modelScoresCache[modelId]!=null){applyGaugeScoreOnly(modelScoresCache[modelId],mod.label);renderModelCompareBar();return}
+  badge.style.display='inline-flex';badge.textContent=`🛰️ Nalagam ${mod.short} …`;const pts=getWeatherIndices(stops).map(i=>stops[i]);
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p.lat).join(',')}&longitude=${pts.map(p=>p.lon).join(',')}&hourly=temperature_2m,precipitation_probability,precipitation,cloud_cover,wind_speed_10m,weather_code&models=${modelId}&forecast_days=16&timezone=auto`);
+    if(!r.ok)throw new Error(r.status);const raw=await r.json(),arr=Array.isArray(raw)?raw:[raw],samp=extractSamplesForDeparture(departureDate,arr);
+    if(!samp)throw new Error('no data');const sc=adjustScoreForRoads(evaluateWeatherSamples(samp).baseScore,currentRoadItems);modelScoresCache[modelId]=sc;
+    if(previewModelId===modelId){applyGaugeScoreOnly(sc,mod.label);renderModelCompareBar()}
+  }catch{badge.textContent=`⚠️ ${mod.short} ni na voljo`;setTimeout(()=>resetToDefaultModel(),2000)}
+};
+function applyGaugeScoreOnly(score,modelLabel){
+  const color=score>=75?'var(--good)':(score>=50?'var(--warn)':'var(--bad)'),fill=$('gauge-fill');
+  fill.style.strokeDasharray=CIRCUM.toFixed(1);fill.style.strokeDashoffset=(CIRCUM*(1-score/100)).toFixed(1);fill.style.stroke=color;
+  $('gauge-pct').textContent=`${score}%`;$('gauge-pct').style.color=color;
+  const badge=$('model-active-badge');
+  if(modelLabel){badge.style.display='inline-flex';badge.textContent=`🛰️ ${modelLabel} · klikni % za povratek`;$('gauge-sub').textContent='Primerjava'}
+  else{badge.style.display='none';$('gauge-sub').textContent='MOTO SCORE'}
+}
+
+function updateVerdictDisplay(summary,roadItems){
+  primarySummary=summary;previewModelId='best_match';modelScoresCache={};
+  const panel=$('verdict-panel'),chip=$('status-chip');panel.classList.remove('is-good','is-warn','is-bad','bg-sun','bg-cloud','bg-rain');chip.className='status-chip';
+  const c={total:roadItems.length,work:roadItems.filter(x=>x.cat==='work').length,closure:roadItems.filter(x=>x.cat==='closure').length,event:roadItems.filter(x=>x.cat==='event').length,police:roadItems.filter(x=>x.cat==='police').length};
+  const rCls=c.closure>0?'has-danger':(c.total>0?'':'clear'),rTxt=c.total>0?`⚠️ ${c.total} opomb (${c.work} del · ${c.closure} zapor · ${c.event} prir.)`:'✅ 0 opomb';
+  const toll=formatTollSummary(),tollPill=`<a href="#panel-stops" onclick="openPanelAndScroll('panel-stops');return false;" class="vpill vpill-toll ${toll.free?'free':''}">💶 Cestnina: ${toll.shortText}</a>`;
+  const camPill=`<a href="#panel-cameras" onclick="openPanelAndScroll('panel-cameras');return false;" class="vpill vpill-cam" title="Live kamere ob poti">📷 ${currentCams.length}</a>`;
+  const spdPill=`<a href="#road-panel" onclick="openPanelAndScroll('road-panel','police');return false;" class="vpill vpill-spd" title="Radarji / nadzor hitrosti">🚓 ${c.police}</a>`;
+  updateSunArc();updateTempArc(summary);
+  if(!summary){panel.classList.add('bg-cloud');chip.textContent='STATUS: BREZ VREMENA';$('verdict-mini').textContent=toll.shortText;$('verdict-pills').innerHTML=`${camPill}${spdPill}${tollPill}<a href="#road-panel" onclick="openPanelAndScroll('road-panel','all');return false;" class="vpill vpill-road ${rCls}">${rTxt}</a>`;$('dep-compare').style.display='none';$('model-compare').style.display='none';return}
+  const score=adjustScoreForRoads(summary.baseScore,roadItems);modelScoresCache['best_match']=score;
+  if(summary.hasStormOrSnow||summary.maxRain>=35||summary.maxMm>=0.2)panel.classList.add('bg-rain');
+  else if(summary.avgCloud>=55||score<75)panel.classList.add('bg-cloud');else panel.classList.add('bg-sun');
+  let state='is-good',color='var(--good)',chipTxt='STATUS: PRIPOROČLJIVO',chipCls='good';
+  if(score<50){state='is-bad';color='var(--bad)';chipTxt='STATUS: ODLOŽI VOŽNJO';chipCls='bad'}else if(score<75){state='is-warn';color='var(--warn)';chipTxt='STATUS: POGOJNO';chipCls='warn'}
+  panel.classList.add(state);chip.classList.add(chipCls);chip.textContent=chipTxt;
+  $('verdict-mini').innerHTML=`<span style="color:${color}">${score}%</span> · ${chipTxt.replace('STATUS: ','')} · ${Math.round(summary.minTemp)}–${Math.round(summary.maxTemp)}°C · ${toll.shortText}`;
+  applyGaugeScoreOnly(score,null);
+  const gear=$('gear-banner');gear.className='gear-banner';
+  if(summary.hasStormOrSnow||c.closure>0){gear.classList.add('gear-bad');gear.textContent=c.closure>0?'⛔ Pozor: možne zimske zapore ali poledica — preveri ceste in vzami zimsko/dežno opremo!':`⛈️ Nevihta ali sneg (${summary.worstName}) — vožnjo raje prestavi!`}
+  else if(summary.maxRain>=35||summary.maxMm>=0.2){gear.classList.add('gear-rain');gear.textContent=`🧥 Vzami dežno obleko! Na trasi je napovedan dež (${summary.rainiestName}: ${Math.round(summary.maxRain)}%).`}
+  else if(summary.minTemp<9){gear.classList.add('gear-cold');gear.textContent=`🧤 Obleci toplo podlogo in tople rokavice (najnižja temp. ${Math.round(summary.minTemp)} °C).`}
+  else if(summary.maxWind>=35){gear.classList.add('gear-warn');gear.textContent=`💨 Pazi na sunke vetra na prelazih (do ${Math.round(summary.maxWind)} km/h).`}
+  else{gear.classList.add('gear-good');gear.textContent='😎 Odlični pogoji! Dežna obleka ni potrebna, zadostuje standardna moto oprema.'}
+  $('verdict-pills').innerHTML=[`<span class="vpill vpill-rain ${summary.maxRain<25&&summary.maxMm<0.1?'dry':''}">🌧️ Dež do ${Math.round(summary.maxRain)}% (${summary.maxMm.toFixed(1)} mm/h)</span>`,camPill,spdPill,`<span class="vpill vpill-wind">💨 ${Math.round(summary.maxWind)} km/h</span>`,`<span class="vpill vpill-cloud">☁️ ~${Math.round(summary.avgCloud)}%</span>`,tollPill,`<a href="#road-panel" onclick="openPanelAndScroll('road-panel','all');return false;" class="vpill vpill-road ${rCls}">${rTxt}</a>`].join('');
+  renderDepartureComparison(roadItems);$('model-compare').style.display='flex';renderModelCompareBar();
+}
+
+async function loadElevationProfile(mySeq){
+  const wrap=$('elev-wrap'),stats=$('elev-stats'),pts=routeCoords.length>=2?routeCoords:stops.map(s=>[s.lon,s.lat]),n=Math.min(42,Math.max(stops.length,pts.length)),samp=[];
+  for(let k=0;k<n;k++){const idx=Math.round((k/(n-1))*(pts.length-1));samp.push({lon:pts[idx][0],lat:pts[idx][1],routeIdx:idx})}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${samp.map(p=>p.lat.toFixed(5)).join(',')}&longitude=${samp.map(p=>p.lon.toFixed(5)).join(',')}`);if(!r.ok)throw new Error(r.status);const d=await r.json();if(mySeq!==reqSeq)return;const elevs=(d.elevation||[]).map((e,i)=>({elev:Math.round(e),frac:i/(samp.length-1),routeIdx:samp[i].routeIdx}));if(!elevs.length)throw new Error('empty');renderElevationSvg(elevs)}
+  catch{wrap.innerHTML='<p class="muted">Višinski profil trenutno ni dosegljiv.</p>';stats.innerHTML=''}
+}
+function renderElevationSvg(elevs){
+  const minE=Math.min(...elevs.map(x=>x.elev)),maxE=Math.max(...elevs.map(x=>x.elev));let gain=0;for(let i=1;i<elevs.length;i++){const d=elevs[i].elev-elevs[i-1].elev;if(d>0)gain+=d}
+  $('elev-stats').innerHTML=`<span class="elev-chip">⬇️ Min ${minE} m</span><span class="elev-chip">⛰️ Max ${maxE} m</span><span class="elev-chip">↗️ Vzpon +${gain} m</span>`;
+  const W=840,H=175,pL=44,pR=18,pT=24,pB=28,cw=W-pL-pR,ch=H-pT-pB,lo=Math.floor(Math.max(0,minE-100)/200)*200,hi=Math.ceil((maxE+150)/200)*200,span=Math.max(200,hi-lo);
+  const toX=f=>pL+f*cw,toY=e=>pT+ch-((e-lo)/span)*ch,line=elevs.map(p=>`${toX(p.frac).toFixed(1)},${toY(p.elev).toFixed(1)}`).join(' '),area=`${toX(0).toFixed(1)},${(pT+ch).toFixed(1)} ${line} ${toX(1).toFixed(1)},${(pT+ch).toFixed(1)}`;
+  const lvls=[],step=span>1600?600:400;for(let v=lo;v<=hi;v+=step)lvls.push(v);
+  const grid=lvls.map(v=>{const y=toY(v).toFixed(1);return `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="#25374a" stroke-dasharray="4 4"/><text x="${pL-6}" y="${Number(y)+4}" text-anchor="end" fill="#8ca3b8" font-size="10.5">${v} m</text>`}).join('');
+  const maxIdx=Math.max(1,(routeCoords.length||stops.length)-1);let lastX=-999;
+  const dots=stops.map((s,i)=>{const frac=(stopRouteIdx[i]??Math.round((i/(stops.length-1))*maxIdx))/maxIdx;let cl=elevs[0],bd=Infinity;elevs.forEach(ev=>{const d=Math.abs(ev.frac-frac);if(d<bd){bd=d;cl=ev}});const x=toX(frac),y=toY(cl.elev);let lbl='';if((x-lastX>=68)||i===0||i===stops.length-1){lastX=x;lbl=`<text x="${x.toFixed(1)}" y="${(pT+ch+16).toFixed(1)}" text-anchor="${i===0?'start':(i===stops.length-1?'end':'middle')}" fill="#cbd5e1" font-size="10">${esc(s.name.replace(/ – .*/,'').replace('Passo ','P. ').slice(0,14))}</text>`}return `<g style="cursor:pointer" onclick="focusStop(${i})"><title>${i+1}. ${esc(s.name)} (~${cl.elev} m)</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#fbbf24" stroke="#0e1621" stroke-width="1.5"/>${lbl}</g>`}).join('');
+  $('elev-wrap').innerHTML=`<svg class="elev-svg" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="elevGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.48"/><stop offset="65%" stop-color="#38bdf8" stop-opacity="0.18"/><stop offset="100%" stop-color="#0e1621" stop-opacity="0.02"/></linearGradient></defs>${grid}<polygon points="${area}" fill="url(#elevGrad)"/><polyline points="${line}" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linejoin="round"/>${dots}</svg>`;
+}
+
+const DRIVABLE_HW=new Set(['motorway','trunk','primary','secondary','tertiary','unclassified','road','motorway_link','trunk_link','primary_link','secondary_link']);
+async function fetchOsmCorridorData(){
+  const lats=stops.map(s=>s.lat),lons=stops.map(s=>s.lon),s=Math.min(...lats)-.04,n=Math.max(...lats)+.04,w=Math.min(...lons)-.04,e=Math.max(...lons)+.04;
+  const sql=`SELECT osm_id, osm_type, tags, ST_Centroid(geom) AS geom FROM postpass_pointlinepolygon WHERE geom && ST_MakeEnvelope(${w.toFixed(4)},${s.toFixed(4)},${e.toFixed(4)},${n.toFixed(4)},4326) AND (tags @> '{"highway":"speed_camera"}' OR tags @> '{"highway":"speed_display"}' OR tags @> '{"enforcement":"maxspeed"}' OR tags @> '{"enforcement":"average_speed"}' OR (tags @> '{"man_made":"surveillance"}' AND tags->>'surveillance' = 'traffic') OR tags @> '{"highway":"construction"}' OR ((tags @> '{"access":"no"}' OR tags @> '{"motor_vehicle":"no"}' OR tags @> '{"motorcycle":"no"}') AND (tags->>'highway' IN ('motorway','trunk','primary','secondary','tertiary','unclassified','road') OR tags->>'barrier' = 'gate'))) LIMIT 600`;
+  const opQ=`[out:json][timeout:20];(node["highway"="speed_camera"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});node["highway"="speed_display"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});node["man_made"="surveillance"]["surveillance"="traffic"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});rel["type"="enforcement"]["enforcement"~"maxspeed|average_speed"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});way["highway"="construction"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});node["highway"="construction"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|road)$"]["access"="no"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|road)$"]["motor_vehicle"="no"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|road)$"]["motorcycle"="no"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});node["barrier"="gate"]["access"="no"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}););out center 500;`;
+  const res=await queryOsmSmart(sql,opQ);if(!res.ok)return{items:[],ok:false,err:res.err};
+  const seen=new Set(),items=[];
+  for(const el of res.items){
+    const t=el.tags||{},isW=t.highway==='construction',isSec=t.enforcement==='average_speed',isSurv=t.man_made==='surveillance';
+    const isCam=t.highway==='speed_camera'||t.highway==='speed_display'||t.enforcement==='maxspeed'||isSec||isSurv;
+    const isClosure=!isW&&!isCam&&(t.access==='no'||t.motor_vehicle==='no'||t.motorcycle==='no');
+    if(isSurv&&t.surveillance!=='traffic'&&t['surveillance:zone']!=='traffic'&&t['surveillance:type']!=='ALPR')continue;
+    if(isClosure&&!(DRIVABLE_HW.has(t.highway)||t.barrier==='gate'))continue;
+    const maxDist=isW?1400:(isClosure?350:(isSec?1200:650));
+    if(distanceToRouteMeters(el.lat,el.lon)>maxDist)continue;
+    const key=`${isW?'w':(isClosure?'c':'p')}-${el.lat.toFixed(3)}-${el.lon.toFixed(3)}`;if(seen.has(key))continue;seen.add(key);
+    if(isW){
+      items.push({id:`osm-w-${el.type}-${el.id}`,cat:'work',icon:'🚧',title:`Dela na cesti: ${t.name||t.ref||'Odsek ceste v delu'}`,desc:t.note||t.description||'Cestni odsek je v OpenStreetMap označen kot gradbišče.',source:'OSM v živo',lat:el.lat,lon:el.lon});
+    }else if(isClosure){
+      const why=t.motorcycle==='no'?'Prepoved za motorje':'Zapora ceste / prepoved prometa';
+      const extra=[t.opening_hours?`Urnik: ${t.opening_hours}`:'',t.note||t.description||''].filter(Boolean).join(' · ')||'V OpenStreetMap je ta odsek označen kot zaprt / prepovedan za promet.';
+      items.push({id:`osm-c-${el.type}-${el.id}`,cat:'closure',icon:'⛔',title:`${why}: ${t.name||t.ref||'Odsek na trasi'}`,desc:extra,source:'OSM zapora',lat:el.lat,lon:el.lon});
+    }else{
+      const isD=t.highway==='speed_display',ms=t.maxspeed?` · omejitev ${t.maxspeed} km/h`:'';
+      let ttl=`Stacionarni radar${ms}`,src='OSM radar';
+      if(isSec){ttl=`Sekcijski radar (povprečna hitrost)${ms}`;src='OSM sekcijski'}
+      else if(isD){ttl=`Prikazovalnik hitrosti${ms}`;src='OSM merilnik'}
+      else if(isSurv){ttl=`Prometna / ANPR kamera${ms}`;src='OSM nadzor'}
+      items.push({id:`osm-p-${el.type}-${el.id}`,cat:'police',icon:'🚓',title:ttl,desc:t.name||t.ref||t.description||'Evidentiran nadzor hitrosti na trasi (OpenStreetMap).',source:src,lat:el.lat,lon:el.lon});
+    }
+    if(items.length>=100)break;
+  }
+  return{items,ok:true,err:''};
+}
+
+function normRoadTitle(s){
+  return String(s||'').toLowerCase()
+    .replace(/možna zapora \/ zimske razmere:|dela na cesti:|zapora ceste \/ prepoved prometa:|prepoved za motorje:/g,'')
+    .replace(/–\s*(prvi|drugi)\s*prehod|–\s*povratek|–\s*začetek|–\s*zaključek/g,'')
+    .replace(/[^a-z0-9čšžàèéìòùäöüß]+/g,' ').trim();
+}
+function deduplicateRoadItems(items){
+  const out=[];
+  for(const raw of items){
+    const it={...raw},itNorm=normRoadTitle(it.title),maxDist=it.cat==='police'?260:1800;
+    const match=out.find(ex=>{
+      if(ex.cat!==it.cat)return false;
+      const d=L.latLng(ex.lat,ex.lon).distanceTo(L.latLng(it.lat,it.lon));
+      if(d<=maxDist)return true;
+      if(it.cat!=='police'&&itNorm.length>=5&&normRoadTitle(ex.title)===itNorm&&d<=4500)return true;
+      return false;
+    });
+    if(match){
+      const srcs=[...new Set([...match.source.split(' + '),...it.source.split(' + ')].filter(Boolean))];
+      match.source=srcs.join(' + ');
+      if(it.desc&&!match.desc.includes(it.desc)&&match.desc.length<180)match.desc=`${match.desc} · ${it.desc}`;
+      continue;
+    }
+    out.push(it);
+  }
+  return out;
+}
+
+function buildSeasonalAndWeatherAlerts(dateStr,samples){
+  const items=[],d=new Date(`${dateStr}T12:00:00`),m=d.getMonth()+1,day=d.getDate(),dow=d.getDay();
+  const win=(m===11&&day>=15)||m===12||m===1||m===2||m===3||(m===4&&day<=15);
+  stops.forEach((st,idx)=>{const samp=samples?.find(s=>s.name===st.name),isH=HIGH_PASS_KEYS.some(x=>st.name.toLowerCase().includes(x.toLowerCase())),cold=samp&&(samp.temp<=2||samp.code>=71);if((win&&isH)||cold)items.push({id:`pass-${idx}`,cat:'closure',icon:'⛔',title:`Možna zapora / zimske razmere: ${stripStopSuffix(st.name)}`,desc:cold?`Napoved kaže ${Math.round(samp.temp)} °C — tveganje poledice, snega ali zapore ceste.`:'Zimsko obdobje (15. 11. – 15. 4.): visoki gorski prelazi so pogosto zaprti zaradi snega.',source:cold?'Vreme + sezona':'Sezona prelazov',lat:st.lat+0.0020,lon:st.lon+0.0020})});
+  if(activeRouteId==='dolomiti-classic'){
+    if((m===6||m===7||m===9)&&(dow===0||dow===6))items.push({id:'ev-sella',cat:'event',icon:'🏁',title:'Kolesarske prireditve na Sellarondi (jun–sep)',desc:'Ob vikendih potekajo prireditve (Sellaronda Bike Day / Maratona dles Dolomites), ko so prelazi zaprti za motorje.',source:'Sezonski koledar',lat:stops[7].lat-0.0025,lon:stops[7].lon-0.0025});
+    else if(win)items.push({id:'ev-cort',cat:'event',icon:'🏁',title:"Zimska sezona in dogodki · Cortina d'Ampezzo",desc:'Povečan vikend promet in občasne prireditvene omejitve prometa skozi Cortino (SS48 / SS51).',source:'Sezonski promet',lat:stops[5].lat+0.0022,lon:stops[5].lon-0.0022});
+  }
+  return items;
+}
+
+function plotRoadMarkers(items){
+  roadMarkers.forEach(m=>map.removeLayer(m));roadMarkers=[];const bgMap={work:'#d97706',closure:'#dc2626',event:'#9333ea',police:'#0284c7'};
+  items.forEach(it=>{const eta=estimateEtaAt(it.lat,it.lon);it.eta=eta;const icon=L.divIcon({className:'',html:`<div style="background:${bgMap[it.cat]||'#475569'};color:#fff;border:2px solid #fff;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.78)">${it.icon}</div>`,iconSize:[29,29],iconAnchor:[14,14]});const m=L.marker([it.lat,it.lon],{icon,zIndexOffset:450}).bindPopup(`<b>${it.icon} ${esc(it.title)}</b><br><span style="font-size:12px">${esc(it.desc)}</span>${eta?`<div style="margin-top:4px;color:#b45309;font-weight:700">🕒 Mimo predvidoma ob ${eta}</div>`:''}`).addTo(map);it.marker=m;roadMarkers.push(m)});
+}
+function renderMapLegend(items){
+  const c={work:items.filter(x=>x.cat==='work').length,closure:items.filter(x=>x.cat==='closure').length,event:items.filter(x=>x.cat==='event').length,police:items.filter(x=>x.cat==='police').length};
+  const mkBtn=b=>`<button type="button" class="legend-btn ${b.count?'':'empty'}" ${b.count?`onclick="focusCategory('${b.cat}')"`:'disabled'}><span class="legend-dot" style="background:${b.bg};color:${b.fg}">${b.dot}</span><span>${b.label}</span></button>`;
+  const row1=[{cat:'stops',dot:'1',bg:'#f59e0b',fg:'#111',label:`Točke (${stops.length})`,count:stops.length},{cat:'work',dot:'🚧',bg:'#d97706',fg:'#fff',label:`Dela (${c.work})`,count:c.work},{cat:'closure',dot:'⛔',bg:'#dc2626',fg:'#fff',label:`Zapore (${c.closure})`,count:c.closure}];
+  const row2=[{cat:'event',dot:'🏁',bg:'#9333ea',fg:'#fff',label:`Prireditve (${c.event})`,count:c.event},{cat:'police',dot:'🚓',bg:'#0284c7',fg:'#fff',label:`SpeedCam (${c.police})`,count:c.police}];
+  $('map-legend').innerHTML=`<div class="legend-row">${row1.map(mkBtn).join('')}</div><div class="legend-row">${row2.map(mkBtn).join('')}</div>`;
+}
+function renderRoadList(osmOk){
+  const f=activeFilter||'all',list=f==='all'?currentRoadItems:currentRoadItems.filter(x=>x.cat===f);
+  $('road-count-badge').textContent=`(${currentRoadItems.length} opomb)`;
+  if(!list.length){$('road-list').innerHTML=`<p class="muted">Ni vnosov.${!osmOk?` OSM strežniki trenutno niso odgovorili (${esc(cachedOsmRes.err||'povezava')}); uporabi gumbe spodaj.`:' Za ta filter trenutno ni opomb.'}</p>`;return}
+  $('road-list').innerHTML=list.map(it=>`<div class="road-item cat-${it.cat}" onclick="focusRoad('${esc(it.id)}')"><div class="road-badge rb-${it.cat}">${it.icon}</div><div><div class="road-title"><span>${esc(it.title)}</span>${it.eta?`<span class="road-eta">🕒 ${it.eta}</span>`:''}</div><div class="road-desc">${esc(it.desc)}</div><div class="road-foot"><span class="src-tag">${esc(it.source)}</span><span>📍 ${it.lat.toFixed(4)}, ${it.lon.toFixed(4)}</span></div></div></div>`).join('');
+}
+function renderWeatherRows(samples){
+  $('weather').innerHTML=samples.map(s=>{
+    const meta=weatherMeta(s.code,s.rain,s.mm),eta=s.arrival.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'});
+    if(stopMarkers[s.stopIdx])stopMarkers[s.stopIdx].setPopupContent(`<b>${s.stopIdx+1}. ${esc(s.name)}</b><br>${meta.icon} ${meta.label} · ${eta}<br>🌡️ ${s.temp==null?'—':Math.round(s.temp)+' °C'} · 🌧️ ${s.rain==null?'—':s.rain+'%'} (${s.mm??0} mm) · 💨 ${s.wind==null?'—':Math.round(s.wind)+' km/h'}`);
+    return `<div class="w-row ${meta.rowCls}" onclick="focusStop(${s.stopIdx})"><div class="w-icon ${meta.cls}">${meta.icon}</div><div><div class="w-title">${esc(s.name)}</div><div class="w-meta">${eta} · ${s.temp==null?'—':Math.round(s.temp)+' °C'} · ☁️ ${s.cloud==null?'—':s.cloud+'%'} · ${meta.label}</div></div><div class="w-right"><span class="rain-badge">🌧️ ${s.rain==null?'—':s.rain+'%'}</span><span class="w-subright">${s.mm==null?'0':s.mm} mm · 💨 ${s.wind==null?'—':Math.round(s.wind)}</span></div></div>`;
+  }).join('');
+}
+
+function recomputeFromCachedData(){
+  const date=$('date').value;if(!date||!$('departure').value)return;
+  lastWeatherSamples=null;
+  computeSchedule();
+  let samples=null;
+  if(cachedWeatherRaw&&cachedWeatherRouteId===activeRouteId){
+    samples=extractSamplesForDeparture(departureDate);
+    lastWeatherSamples=samples;
+    if(!samples){$('weather').innerHTML='<p class="muted">Za izbrani datum vremenska napoved ni na voljo (Open-Meteo pokriva do 16 dni vnaprej).</p>';$('gauge-pct').textContent='—';$('gauge-pct').style.color='var(--muted)';$('status-chip').className='status-chip';$('status-chip').textContent='STATUS: BREZ NAPOVEDI';$('gear-banner').className='gear-banner gear-warn';$('gear-banner').textContent='📅 Izberi datum znotraj naslednjih 16 dni za oceno vremena in opreme.'}
+    else renderWeatherRows(samples);
+  }
+  currentRoadItems=deduplicateRoadItems([...cachedOsmRes.items,...buildSeasonalAndWeatherAlerts(date,samples)]);
+  plotRoadMarkers(currentRoadItems);renderMapLegend(currentRoadItems);renderRoadList(cachedOsmRes.ok);
+  renderWaypointsPanel(samples);
+  if(fuelVisible&&cachedFuelStations&&fuelRouteId===activeRouteId)plotFuelMarkers(cachedFuelStations);
+  if(currentCams.length){currentCams.forEach(c=>c.eta=estimateEtaAt(c.lat,c.lon));renderCameras(currentCams)}
+  if(radarOn)refreshForecastOverlay(false);
+  updateVerdictDisplay(samples?evaluateWeatherSamples(samples):null,currentRoadItems);
+}
+
+async function fetchWeatherDataset(mySeq){
+  const allIdx=getAllWeatherIndices(stops),pts=allIdx.map(i=>stops[i]);
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p.lat).join(',')}&longitude=${pts.map(p=>p.lon).join(',')}&hourly=temperature_2m,precipitation_probability,precipitation,cloud_cover,wind_speed_10m,weather_code&daily=sunrise,sunset&forecast_days=16&timezone=auto`);
+    if(!r.ok)throw new Error(r.status);
+    const raw=await r.json();if(mySeq!==reqSeq)return false;
+    cachedWeatherAll=Array.isArray(raw)?raw:[raw];
+    cachedWeatherAllIdx=allIdx;
+    const sel=getWeatherIndices(stops);
+    cachedWeatherRaw=sel.map(si=>{const pos=allIdx.indexOf(si);return pos>=0?cachedWeatherAll[pos]:cachedWeatherAll[0]});
+    cachedWeatherRouteId=activeRouteId;
+    return true;
+  }catch{
+    cachedWeatherRaw=null;cachedWeatherAll=null;cachedWeatherAllIdx=[];
+    $('weather').innerHTML='<p class="muted">Vremenska napoved trenutno ni dosegljiva.</p>';$('gauge-pct').textContent='—';$('status-chip').className='status-chip';$('status-chip').textContent='STATUS: VREME NEDOSEGLJIVO';return false;
+  }
+}
+
+async function loadRouteAndWeather(){
+  const mySeq=++reqSeq,date=$('date').value,time=$('departure').value;if(!date||!time){setStatus('Izberi datum in uro odhoda.');return}
+  routeReady=false;routeCoords=[];stopRouteIdx=[];baseLegs=[];cycleIndexByCat={};totalHwKm=0;totalOtKm=0;lastWeatherSamples=null;
+  tollInfo={itEur:0,tollKm:0,sloVignette:false,atVignette:false,chVignette:false,items:[],totalDirectEur:0};
+  if(fuelRouteId!==activeRouteId)cachedFuelStations=null;if(gridRouteId!==activeRouteId)gridRaw=null;if(forecastOverlay){map.removeLayer(forecastOverlay);forecastOverlay=null}
+  clearMap();drawPoints();setStatus('Nalagam cestno traso …');
+  $('gauge-pct').textContent='…';$('gauge-pct').style.color='var(--accent)';$('gauge-fill').style.strokeDashoffset=CIRCUM.toFixed(1);
+  $('status-chip').className='status-chip';$('status-chip').textContent='STATUS: PREVERJAM';$('gear-banner').className='gear-banner gear-warn';$('gear-banner').textContent='⏳ Preverjam vreme, dela na cesti, cestnino in radarje …';
+
+  const coords=stops.map(p=>`${p.lon},${p.lat}`).join(';');
+  try{
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=true`);if(!r.ok)throw new Error(r.status);
+    const data=await r.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('no route');if(mySeq!==reqSeq)return;
+    const geometry=data.routes[0].geometry;routeCoords=geometry.coordinates||[];mapStopsToRouteIndices();routeKm=data.routes[0].distance/1000;
+    let sumOtKm=0,sumOtSec=0,sumHwKm=0,sumTollKm=0,sumTollEur=0,sloVinKm=0,atVinKm=0,chVinKm=0;
+    baseLegs=(data.routes[0].legs||[]).map(leg=>{
+      let hwKm=0,otKm=0,otSec=0;
+      for(const st of(leg.steps||[])){
+        const dKm=(st.distance||0)/1000,dur=st.duration||0,spd=dur>0?dKm/(dur/3600):0,classes=st.intersections?.flatMap(ix=>ix.classes||[])||[],ref=(st.ref||'').toUpperCase(),name=(st.name||'').toUpperCase();
+        const isMw=classes.includes('motorway')||spd>=88||/\b(A\d+|H\d+|S\d+)\b/.test(ref),isToll=classes.includes('toll'),loc=st.maneuver?.location,lon=loc?.[0]??12.5,lat=loc?.[1]??46.2;
+        const inSlo=(lon>=13.63&&lat>=45.42&&lat<=46.51&&!/A23|SS\d|SR\d|RA\d/.test(ref)&&!(lat>=46.44&&lon<=13.68))||(lon>=13.75&&lat>=45.42&&lat<=46.87&&!/^(S\d|A2\b|A9\b|A10\b|A11\b)/.test(ref)&&lat<46.58);
+        const inAt=!inSlo&&lat>=46.515&&lon>=9.55&&lon<=17.2&&!(/\b(SS\d|A22|A23)\b/.test(ref)&&lat<47.00),inCh=!inSlo&&!inAt&&lon>=5.9&&lon<=10.48&&lat>=45.82&&lat<=47.81&&/\bA\d+\b/.test(ref);
+        if(isMw){
+          hwKm+=dKm;if(inSlo)sloVinKm+=dKm;else if(inAt){if(!/A13|A11/.test(ref)||dKm>6)atVinKm+=dKm}else if(inCh)chVinKm+=dKm;
+          else{const free=/\b(A34|RA\d+|A2|A19|A29|SS\d+|SR\d+|SP\d+)\b/.test(ref)||/TANGENZIALE|RACCORDO/.test(name),onA34=(lat>=45.85&&lat<=45.95&&lon>=13.435&&lon<=13.635),onTs=(lat>=45.62&&lat<=45.81&&lon>=13.57&&lon<=13.90);if(isToll||(!free&&!onA34&&!onTs&&(spd>=82||/\bA\d+\b/.test(ref)))){sumTollKm+=dKm;sumTollEur+=dKm*(lat>=46.15?0.09315:0.07869)}}
+        }else{otKm+=dKm;otSec+=dur}
+      }
+      if(hwKm+otKm===0){otKm=(leg.distance||0)/1000;otSec=leg.duration||0}sumHwKm+=hwKm;sumOtKm+=otKm;sumOtSec+=otSec;return{hwKm,otKm,otSec};
+    });
+    totalHwKm=sumHwKm;totalOtKm=sumOtKm;baseOtherAvg=sumOtSec>0?sumOtKm/(sumOtSec/3600):55;
+    const alp=detectAlpineTolls(),itR=Math.round(sumTollEur*10)/10,alpTot=alp.reduce((a,b)=>a+b.cost,0);
+    tollInfo={itEur:itR,tollKm:sumTollKm,sloVignette:sloVinKm>=1.5,atVignette:atVinKm>=4.0,chVignette:chVinKm>=2.0,items:alp,totalDirectEur:itR+alpTot};
+    routeLayer=L.geoJSON(geometry,{style:{color:'#f59e0b',weight:5,opacity:.92}}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[28,28]});
+    setStatus(`Trasa naložena (${Math.round(routeKm)} km). Nalagam vreme, višine in radarje …`);
+  }catch{
+    if(mySeq!==reqSeq)return;
+    routeLayer=L.polyline(stops.map(p=>[p.lat,p.lon]),{color:'#f59e0b',weight:4,dashArray:'8 8'}).addTo(map);
+    routeCoords=stops.map(p=>[p.lon,p.lat]);mapStopsToRouteIndices();baseOtherAvg=Number($('speed').value);let kmTot=0;baseLegs=[];
+    for(let i=1;i<stops.length;i++){const km=L.latLng(stops[i-1].lat,stops[i-1].lon).distanceTo(L.latLng(stops[i].lat,stops[i].lon))*1.32/1000;kmTot+=km;baseLegs.push({hwKm:0,otKm:km,otSec:(km/baseOtherAvg)*3600})}
+    routeKm=kmTot;totalHwKm=0;totalOtKm=kmTot;const alp=detectAlpineTolls();tollInfo.items=alp;tollInfo.totalDirectEur=alp.reduce((a,b)=>a+b.cost,0);
+    setStatus('OSRM ni dosegljiv – približna povezava. Nalagam vreme in ceste …');
+  }
+  computeSchedule();
+  const[weatherOk,osmRes]=await Promise.all([fetchWeatherDataset(mySeq),fetchOsmCorridorData(),loadElevationProfile(mySeq),loadRouteCameras(mySeq)]);
+  if(mySeq!==reqSeq)return;
+  cachedOsmRes=osmRes;recomputeFromCachedData();if(fuelVisible){fuelVisible=false;toggleFuelLayer()}
+  const spdCount=currentRoadItems.filter(x=>x.cat==='police').length,pfx=$('status').textContent.includes('OSRM ni dosegljiv')?'OSRM ni dosegljiv – približna povezava. ':'';
+  setStatus(`${pfx}Vse naloženo (${Math.round(routeKm)} km · ${currentRoadItems.length} cestnih opomb · ${spdCount} speed cam${weatherOk?'':' · brez vremena'}).`);
+  routeReady=true;
+}
+
+$('route-select').addEventListener('change',e=>{activeRouteId=e.target.value;stopsExpanded=false;hereStopIdx=null;populateRouteDropdown();loadRouteAndWeather()});
+$('copy-maps-link-btn').addEventListener('click',copyCurrentRouteGoogleLink);
+$('menu-copy-link-btn').addEventListener('click',copyCurrentRouteGoogleLink);
+$('menu-share-link-btn').addEventListener('click',shareCurrentRouteGoogleLink);
+$('menu-open-gmaps-link').addEventListener('click',()=>closeExportMenu());
+$('export-caret-btn').addEventListener('click',e=>{
+  e.stopPropagation();
+  const m=$('export-menu'),open=m.classList.toggle('open');
+  $('export-caret-btn').setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('click',e=>{if(!$('export-split')?.contains(e.target))closeExportMenu()});
+$('export-gpx-btn').addEventListener('click',exportCurrentGpx);
+$('clear-breaks-btn').addEventListener('click',clearAllBreaks);
+$('toggle-radar-btn').addEventListener('click',toggleRadarLayer);
+$('toggle-dark-map-btn').addEventListener('click',toggleDarkMap);
+$('toggle-fuel-btn').addEventListener('click',toggleFuelLayer);
+$('radar-slider').addEventListener('input',e=>{stopRadarAnim();showForecastFrame(Number(e.target.value))});
+$('radar-play-btn').addEventListener('click',()=>{if(radarTimer){stopRadarAnim();return}if(!forecastFrames.length)return;$('radar-play-btn').textContent='⏸ Pavza';let i=Number($('radar-slider').value);radarTimer=setInterval(()=>{i=(i+1)%forecastFrames.length;showForecastFrame(i)},700)});
+$('toggle-add-route').addEventListener('click',()=>$('add-route-drawer').classList.toggle('open'));
+$('cancel-new-route').addEventListener('click',()=>$('add-route-drawer').classList.remove('open'));
+$('new-route-gpx').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const pts=parseGpxText(await f.text());$('new-route-input').value=pts.map(p=>`${p.name}, ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`).join('\n');if(!$('new-route-name').value.trim())$('new-route-name').value=f.name.replace(/\.gpx$/i,'');$('new-route-msg').textContent=`GPX prebran (${pts.length} točk). Klikni "Shrani in naloži traso".`}catch(err){$('new-route-msg').textContent=err.message}});
+
+$('open-checkshort-btn').addEventListener('click',async()=>{
+  const raw=$('new-route-input').value.trim();
+  if(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\S*/i.test(raw)){
+    const m=raw.match(/https?:\/\/\S+/i);
+    if(m)await copyTextToClipboard(m[0],false);
+    $('short-url-msg').textContent='✅ Kratek link iz polja 1 je kopiran — prilepi ga na CheckShortURL, nato pa dobljeni dolgi naslov prilepi nazaj v polje 1.';
+  }else{
+    $('short-url-msg').textContent='🌐 Odprt CheckShortURL — prilepi tvoj kratek link (maps.app.goo.gl), nato dobljeni dolgi naslov prilepi v polje 1 zgoraj.';
+  }
+  window.open('https://checkshorturl.com/','_blank','noopener');
+});
+
+$('save-new-route').addEventListener('click',async()=>{
+  const btn=$('save-new-route'),name=$('new-route-name').value.trim()||`Trasa ${allRoutes().length+1}`,raw=$('new-route-input').value.trim();
+  btn.disabled=true;
+  try{
+    const res=await resolveRouteInput(raw,msg=>{$('new-route-msg').textContent=msg});
+    const id='custom-'+Date.now();
+    customRoutes.push({id,name,builtin:false,stops:res.stops,...(res.sourceUrl?{sourceUrl:res.sourceUrl}:{})});
+    saveJson(LS_ROUTES_KEY,customRoutes);activeRouteId=id;stopsExpanded=false;hereStopIdx=null;
+    $('new-route-name').value='';$('new-route-input').value='';$('new-route-msg').textContent='';
+    $('add-route-drawer').classList.remove('open');populateRouteDropdown();loadRouteAndWeather();
+  }catch(err){$('new-route-msg').textContent=err.message}
+  finally{btn.disabled=false}
+});
+$('delete-route-btn').addEventListener('click',()=>{const cur=getCurrentRoute();if(cur.builtin||!confirm(`Izbrišem shranjeno traso "${cur.name}"?`))return;customRoutes=customRoutes.filter(r=>r.id!==cur.id);saveJson(LS_ROUTES_KEY,customRoutes);activeRouteId='dolomiti-classic';stopsExpanded=false;hereStopIdx=null;populateRouteDropdown();loadRouteAndWeather()});
+
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  const rp=$('road-panel'),f=b.dataset.filter,isOpen=!rp.classList.contains('collapsed');
+  if(isOpen&&activeFilter===f){togglePanel('road-panel',false);return}
+  activeFilter=f;
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active',x===b));
+  renderRoadList(cachedOsmRes.ok);
+  togglePanel('road-panel',true);
+}));
+
+tileLayer.on('tileerror',()=>setStatus('Zemljevidne ploščice se ne nalagajo. Preveri internet.'));
+tileLayer.on('load',()=>{if(!routeReady&&!$('status').textContent.includes('OSRM ni dosegljiv'))setStatus('Osnovni zemljevid je naložen. Nalagam traso …')});
+$('refresh').addEventListener('click',loadRouteAndWeather);
+$('date').addEventListener('change',()=>{updateControlsMini();if(!cachedWeatherRaw||cachedWeatherRouteId!==activeRouteId){loadRouteAndWeather();return}recomputeFromCachedData()});
+$('departure').addEventListener('change',recomputeFromCachedData);
+$('speed').addEventListener('change',recomputeFromCachedData);
+$('ac-speed').addEventListener('change',recomputeFromCachedData);
+
+$('date').value=todayDateStr();
+populateRouteDropdown();
+window.addEventListener('load',()=>{setTimeout(()=>{map.invalidateSize(true);loadRouteAndWeather()},250)});
+window.addEventListener('resize',()=>map.invalidateSize(true));
+</script>
+</body>
+</html>
