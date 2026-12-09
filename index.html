@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e1621">
 <meta name="author" content="Goran K.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1520'/%3E%3Cpath d='M42 128 L72 86 L94 112 L118 78 L150 128 Z' fill='%231e3248'/%3E%3Cpath d='M104 42 L66 102 H96 L84 150 L126 88 H96 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link id="rc-png-icon" rel="icon" type="image/png" sizes="192x192">
+<link id="rc-touch-icon" rel="apple-touch-icon" sizes="180x180">
 <title>RideCheck – Moto Ture</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1713,6 +1716,28 @@ $('date').value=todayDateStr();
 populateRouteDropdown();
 window.addEventListener('load',()=>{setTimeout(()=>{map.invalidateSize(true);loadRouteAndWeather()},250)});
 window.addEventListener('resize',()=>map.invalidateSize(true));
+(()=>{
+  const c=document.createElement('canvas');c.width=192;c.height=192;
+  const g=c.getContext('2d');if(!g)return;
+  const bg=g.createLinearGradient(0,0,192,192);
+  bg.addColorStop(0,'#0d1520');bg.addColorStop(1,'#18283a');
+  g.fillStyle=bg;g.fillRect(0,0,192,192);
+  const glow=g.createRadialGradient(96,92,8,96,92,74);
+  glow.addColorStop(0,'rgba(245,158,11,.28)');glow.addColorStop(1,'rgba(245,158,11,0)');
+  g.fillStyle=glow;g.fillRect(0,0,192,192);
+  g.strokeStyle='rgba(56,189,248,.65)';g.lineWidth=5;g.lineCap='round';
+  g.beginPath();g.arc(96,102,52,Math.PI*1.12,Math.PI*1.88);g.stroke();
+  g.fillStyle='#1f354d';
+  g.beginPath();g.moveTo(44,132);g.lineTo(74,94);g.lineTo(95,116);g.lineTo(118,86);g.lineTo(148,132);g.closePath();g.fill();
+  const bolt=g.createLinearGradient(76,46,118,144);
+  bolt.addColorStop(0,'#fef08a');bolt.addColorStop(.5,'#fbbf24');bolt.addColorStop(1,'#f59e0b');
+  g.fillStyle=bolt;g.strokeStyle='#0d1520';g.lineWidth=4;g.lineJoin='round';
+  g.beginPath();g.moveTo(106,44);g.lineTo(70,100);g.lineTo(96,100);g.lineTo(84,146);g.lineTo(124,86);g.lineTo(98,86);g.closePath();
+  g.stroke();g.fill();
+  const png=c.toDataURL('image/png');
+  document.getElementById('rc-png-icon').href=png;
+  document.getElementById('rc-touch-icon').href=png;
+})();
 </script>
 </body>
 </html>
